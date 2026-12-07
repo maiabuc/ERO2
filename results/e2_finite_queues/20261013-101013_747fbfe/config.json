@@ -1,0 +1,19 @@
+{
+  "created_utc": "2026-10-13T10:15:40+00:00",
+  "git_revision": "747fbfe",
+  "python": "3.12.13",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e2_finite_queues",
+  "K": 4,
+  "mu_exec": 1.0,
+  "shift": {
+    "lam": 12.0,
+    "ks": 10,
+    "kf": 10,
+    "mu_send": 10.0
+  },
+  "n_rep": 30,
+  "jobs_per_replication": 150000,
+  "quick": false
+}

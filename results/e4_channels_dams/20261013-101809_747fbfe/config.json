@@ -1,0 +1,18 @@
+{
+  "created_utc": "2026-10-13T10:21:04+00:00",
+  "git_revision": "747fbfe",
+  "python": "3.12.13",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e4_channels_dams",
+  "base": {
+    "K": 4,
+    "mu_ing": 1.0,
+    "mu_prepa": 0.2,
+    "mu_send": 10.0
+  },
+  "arrival_ratio": 10.0,
+  "n_rep": 30,
+  "jobs_per_replication": 150000,
+  "quick": false
+}

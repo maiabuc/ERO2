@@ -1,0 +1,33 @@
+{
+  "created_utc": "2026-11-17T12:40:55+00:00",
+  "git_revision": "3624022-dirty",
+  "python": "3.12.13",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e1_waterfall",
+  "base": {
+    "mu_exec": 1.0,
+    "mu_send": 10.0
+  },
+  "n_rep": 30,
+  "jobs_per_replication": 150000,
+  "quick": false,
+  "trajectories": {
+    "K": 4,
+    "cases": {
+      "stable": {
+        "lam": 3.2,
+        "mu_send": 10.0
+      },
+      "exec_overload": {
+        "lam": 4.8,
+        "mu_send": 10.0
+      },
+      "send_overload": {
+        "lam": 3.2,
+        "mu_send": 2.8
+      }
+    },
+    "seed": 0
+  }
+}

@@ -1,0 +1,18 @@
+[project]
+name = "ero2-moulinette"
+version = "0.1.0"
+description = "Queueing-system simulation of the EPITA moulinette (SAE ERO2)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ipykernel>=6"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

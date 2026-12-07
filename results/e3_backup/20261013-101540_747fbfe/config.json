@@ -1,0 +1,20 @@
+{
+  "created_utc": "2026-10-13T10:18:09+00:00",
+  "git_revision": "747fbfe",
+  "python": "3.12.13",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e3_backup",
+  "base": {
+    "K": 4,
+    "lam": 3.6,
+    "mu_exec": 1.0,
+    "ks": 20,
+    "kf": 5,
+    "retry_mean": 1.0
+  },
+  "n_rep": 30,
+  "jobs_A": 150000,
+  "jobs_B": 30000,
+  "quick": false
+}

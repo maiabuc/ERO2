@@ -1,0 +1,15 @@
+{
+  "created_utc": "2026-10-13T10:10:12+00:00",
+  "git_revision": "747fbfe",
+  "python": "3.12.13",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e1_waterfall",
+  "base": {
+    "mu_exec": 1.0,
+    "mu_send": 10.0
+  },
+  "n_rep": 30,
+  "jobs_per_replication": 150000,
+  "quick": false
+}

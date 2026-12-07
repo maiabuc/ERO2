@@ -1,0 +1,12 @@
+# environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# smoke-test runs
+results/_quick/
+
+# raw Moodle downloads: personal session data and megabytes of site assets
+course/raw/

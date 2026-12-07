@@ -1,0 +1,78 @@
+# Status: what is done, what is doable, what needs more information
+
+Last updated 2026-11-17. Sources: the Moodle page of the course (`course/sujet.md`), the
+evaluation grid, the slides of the first lecture and the course notebook. The TD sheets,
+the videos, the second lecture and the TP have not been seen yet.
+
+## In short
+
+- The simulator, the benchmark harness and the five experiments covering every question of
+  the subject are written, tested and run. Results are in `results/`, findings in
+  [`ITERATIONS.md`](ITERATIONS.md).
+- All results are expressed in **load ratios and run-time units**, with **placeholder**
+  values for everything the subject does not give (ratio between populations, speed of the
+  send server...). They show how the system behaves; they are not yet recommendations for
+  the real moulinette.
+- What is missing is mostly outside the code: the field study, real orders of magnitude,
+  and a few points of the subject only the teaching staff can settle.
+
+## Done
+
+| Item | Where | State |
+|---|---|---|
+| Event-driven simulator (several stages, finite queues, populations, priorities, dam, backup with re-sending) | `qsim/engine.py`, `qsim/scenarios.py` | Tested; about 230,000 tags simulated per second per core |
+| Exact formulas used as references (M/M/1, M/M/c, M/M/c/K, tandem, two-class single server) | `qsim/theory.py` | Tested |
+| Metrics per run and per population | `qsim/metrics.py` | Draft ranking in `MODEL.md` |
+| Benchmark harness: replications, sweeps, confidence intervals, one stamped folder per run | `qsim/bench.py`, `results/` | Runs stamped with the git commit |
+| E0 validation against the formulas | `experiments/e0_validation.py` | Done |
+| E1 Waterfall, infinite queues (subject: Waterfall 1) | `experiments/e1_waterfall.py` | Done |
+| E2 Waterfall, finite queues (Waterfall 2) | `experiments/e2_finite_queues.py` | Done |
+| E3 Backup, systematic or random (Waterfall 3) | `experiments/e3_backup.py` | Done, under our reading of "back-up" |
+| E4 Two populations, dam, alternatives (Channels and dams) | `experiments/e4_channels_dams.py` | Done, under our reading of the dam |
+| Hypotheses and metric ranking | `MODEL.md` | Draft |
+| Questionnaire and interview guide | `SURVEY.md` | Draft, not sent |
+| Iteration log | `ITERATIONS.md` | Eight iterations recorded |
+| Q1 queue sizes over time, Q2 ks × kf grid at fixed K, Q3.1 backup on a Q2 scenario, M/M/1/k check | E1-D, E2-D, E3-C, E0 | Done (2026-11-17) |
+| Report outline | `REPORT_OUTLINE.md` | Outline only |
+| Course notebook repaired | `course/simuler-une-file-dattente.ipynb` | Opens in Jupyter |
+
+## Doable now, not done yet
+
+| Item | Why it can start now |
+|---|---|
+| Send the survey to first-year students and book the interviews | Only needs a form tool and a channel; it has the longest lead time |
+| Arrivals that react to the system: re-tag after a refusal, rush before a deadline, limit of tags per student | The engine already re-injects jobs (backup); real behaviour will come from the survey, but the mechanism can be built and explored first |
+| Dam variants: refuse ING tags instead of holding them, other open/closed ratios | Already parameters (`gate_mode`, `open_ratio`); only the runs are missing |
+| Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. Varying K is out of scope (see `ERO2_priorites_et_livrables.md`) |
+| Report: sections 3 to 9 of the outline | The material is in `MODEL.md`, `ITERATIONS.md` and `results/` |
+| Demonstration notebook for the defence | Everything is importable from `qsim` |
+
+## Needs more information
+
+| Missing | Why it matters | Who or what unblocks it | Meanwhile |
+|---|---|---|---|
+| Real orders of magnitude: tags per hour, duration of a test-suite, number of servers, queue sizes | Turns load ratios into seconds and servers; without them no recommendation can be stated for the real system | Interview with someone running the moulinette; forum | Sweeps in load ratios. Only anchor in the subject: "a few million correction cycles per year" |
+| Shape of the execution-time distribution | Near saturation the sojourn time is 0.6 to 2.2 times what the exponential model predicts, depending on the shape (E1) | Same interview; any log of run durations | Four shapes simulated side by side |
+| What first-years consider acceptable, and what they do after a refusal or a blank page | Sets the thresholds and the ranking of the metrics; decides whether arrivals can stay independent of the system state (H2) | Survey (`SURVEY.md`) | Draft ranking in `MODEL.md` |
+| Real ratio between ING and PREPA (tag frequency, run length) | Every number of E4 depends on it; we use 10 to 1 and 1 to 5 | Survey, staff | Placeholders, stated in H7 |
+| Meaning of "blocage pour un temps tb, puis ouvert pour tb/2, etc." | Periodic gate (our reading) or shrinking intervals; hold or refuse the tags | Forum or first coaching session | H8; the alternative reading is one parameter away |
+| Meaning of "back-up" | We assume a saved result is re-sent later; if it is only stored, blank pages remain and only the data is safe | Forum or first coaching session | H6 |
+| Hand-in date and report format | The dates on the Moodle page are from previous years (hand-in 10/01/2025, defences in January 2026) | Forum | Plan for a report finished in December; defence in week 4 of 2027 according to the lecture's planning |
+| Group size | Page says "binôme" and "quatre à six"; the lecture of 08/10/2026 says 5 or 6 | Probably settled by the lecture; confirm | Assume 5 or 6 |
+| Content of the TD sheets, videos, second lecture, TP, formative evaluations | Notation and formulas the staff expect; possibly a reference simulator beyond the notebook | Download as they are released; raw files go in `course/raw/` | Standard queueing theory, checked numerically |
+
+## Questions to post on the forum
+
+1. Is the dam periodic (closed tb, open tb/2, closed tb...)? Are ING tags held or refused while it is closed?
+2. Does the back-up allow a result to be sent again later, or only to be stored?
+3. Hand-in date and expected format of the report for this year.
+4. Can we get orders of magnitude for the real moulinette (servers, run durations, peak load)?
+5. Confirmation of the group size (5 or 6).
+
+## Next steps, in order
+
+1. Send the survey and request the interviews (this week: it is the only part that depends on other people).
+2. Post the forum questions.
+3. Build the re-tag and deadline-rush behaviour, so that survey answers can be plugged in as they arrive.
+4. Bring to the first coaching session (week 48): ranked metrics, validated baseline, E1 to E4, survey findings.
+5. Rerun everything with real figures, then write the recommendations.

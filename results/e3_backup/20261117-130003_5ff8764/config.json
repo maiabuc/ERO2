@@ -1,0 +1,45 @@
+{
+  "created_utc": "2026-11-17T13:03:11+00:00",
+  "git_revision": "5ff8764",
+  "python": "3.12.13",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e3_backup",
+  "base": {
+    "K": 4,
+    "lam": 3.6,
+    "mu_exec": 1.0,
+    "ks": 20,
+    "kf": 5,
+    "retry_mean": 1.0
+  },
+  "n_rep": 30,
+  "jobs_A": 150000,
+  "jobs_B": 30000,
+  "quick": false,
+  "q2_base": {
+    "K": 4,
+    "lam": 3.2,
+    "mu_exec": 1.0,
+    "ks": null,
+    "kf": 5,
+    "mu_backup": 20.0,
+    "retry_mean": 1.0
+  },
+  "q2_cases": [
+    [
+      0.8,
+      "E2-B, send load 0.8"
+    ],
+    [
+      0.95,
+      "E2-B, send load 0.95"
+    ]
+  ],
+  "q2_backup_p": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "q2_seed0": 20000
+}
