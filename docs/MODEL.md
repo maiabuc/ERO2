@@ -96,4 +96,4 @@ Cohen's d = (mean B − mean A) / pooled standard deviation, one value per repli
 both configurations used the same seeds. With about 150,000 tags per replication the
 between-replication spread is tiny, so d is often above 10 for gains nobody would notice:
 d ≥ 0.5 is necessary, never sufficient. E5 adds a materiality threshold on the absolute gain
-(see `ITERATIONS.md`, section 9).
+(see `ITERATIONS.md`, section 10).

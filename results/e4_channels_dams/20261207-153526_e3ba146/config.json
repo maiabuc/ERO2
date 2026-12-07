@@ -1,0 +1,73 @@
+{
+  "created_utc": "2026-12-07T16:20:51+00:00",
+  "git_revision": "8fc3bda",
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e4_channels_dams",
+  "base": {
+    "K": 4,
+    "mu_ing": 1.0,
+    "mu_prepa": 0.2,
+    "mu_send": 10.0
+  },
+  "arrival_ratio": 10.0,
+  "n_rep": 50,
+  "jobs_per_replication": 150000,
+  "warmup_frac": 0.1,
+  "loads": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "dam_tb": [
+    0.25,
+    0.5,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "seeds": "replication r uses seed r in every scenario (paired)",
+  "unstable_tol": 0.01,
+  "cohen_d_min": 0.5,
+  "criterion_weights": {
+    "rank-sum": [
+      0.4,
+      0.3,
+      0.2,
+      0.1
+    ],
+    "equal": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "lexicographic": [
+      1000000.0,
+      10000.0,
+      100.0,
+      1
+    ]
+  },
+  "pop_weights": {
+    "tag-share": {
+      "ING": 0.9090909090909091,
+      "PREPA": 0.09090909090909091
+    },
+    "equal": {
+      "ING": 0.5,
+      "PREPA": 0.5
+    }
+  },
+  "default_weighting": [
+    "rank-sum",
+    "tag-share"
+  ],
+  "quick": false
+}

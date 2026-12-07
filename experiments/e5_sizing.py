@@ -30,7 +30,7 @@ NAME = "e5_sizing"
 KS = list(range(2, 9))
 LAM_REF = 3.2           # reference load: rho_exec = 0.8 at the reference K = 4 (E2 part D, README)
 LAM_CASES = {"low (-20%)": 0.8 * LAM_REF, "reference": LAM_REF, "high (+20%)": 1.2 * LAM_REF}
-BUFFERS = {"ks": 10, "kf": 10}  # retained from E2 part D, see docs/ITERATIONS.md section 9
+BUFFERS = {"ks": 10, "kf": 10}  # retained from E2 part D, see docs/ITERATIONS.md section 10
 MU_EXEC, MU_SEND = 1.0, 10.0
 COST_PER_SERVER = 1.0   # unit cost of one test server (assumption; the send server is common to every K)
 SEED0 = 50_000
