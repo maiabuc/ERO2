@@ -6,9 +6,12 @@ B. demand and servers growing together: where does the bottleneck go?
 C. shape of the execution time: how far does the exponential model hold?
 D. size of the two queues over time, K = 4 fixed: stable, test servers overloaded,
    send server overloaded. Shows which stage saturates.
+
+Every summary records rho_s = lam / (K mu_exec), rho_f = lam / mu_send and `stable`
+(both below 1, ADR-001); formula columns are left empty where the system is unstable.
 """
 from __future__ import annotations
-from experiments.protocol import n_rep_for
+from experiments.protocol import jobs_for, n_rep_for
 
 from pathlib import Path
 
@@ -40,9 +43,17 @@ TRAJ = [
 ]
 
 
+def _with_stability(summary: pd.DataFrame, servers, mu_send: float) -> pd.DataFrame:
+    """Add rho_s, rho_f and stable; blank the formula columns of unstable rows."""
+    out = summary.assign(**theory.stability(summary["lam"], BASE["mu_exec"], servers, mu_send))
+    theory_cols = [c for c in out.columns if c.startswith("theory_")]
+    out.loc[~out["stable"], theory_cols] = np.nan
+    return out
+
+
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     n_rep = n_rep_for(quick, n_rep)
-    jobs = 20_000 if quick else 150_000
+    jobs = jobs_for(quick)
     run_dir = new_run_dir(NAME, quick)
     horizon = lambda p: jobs / p["lam"]
 
@@ -52,11 +63,13 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     th = [theory.tandem(r.lam, BASE["mu_exec"], int(r.K), BASE["mu_send"]) for r in load.itertuples()]
     for key in ("W", "var_W", "L", "W_exec", "W_send"):
         load[f"theory_{key}"] = [t[key] for t in th]
+    load = _with_stability(load, load["K"], BASE["mu_send"])
 
     grid = [{"K": k, "lam": 0.9 * k} for k in (2, 4, 6, 8, 9, 10, 11, 12)]
     reps_b = sweep("waterfall", BASE, grid, n_rep, horizon)
     scale = ci_summary(reps_b, ["K", "lam"])
-    scale["unstable"] = flag_unstable(scale)
+    scale["unstable"] = flag_unstable(scale)  # observed: the backlog grows
+    scale = _with_stability(scale, scale["K"], BASE["mu_send"])  # predicted
 
     grid = [
         {"exec_kind": kind, "exec_cv": cv, "shape": label, "rho_exec": rho, "lam": rho * 4}
@@ -66,6 +79,7 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     reps_c = sweep("waterfall", {**BASE, "K": 4}, grid, n_rep, horizon)
     shape = ci_summary(reps_c, ["exec_kind", "exec_cv", "shape", "rho_exec", "lam"])
     shape["theory_W"] = [theory.tandem(r.lam, 1.0, 4, BASE["mu_send"])["W"] for r in shape.itertuples()]
+    shape = _with_stability(shape, 4, BASE["mu_send"])
 
     traj = []
     for case, params, _ in TRAJ:
