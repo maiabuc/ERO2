@@ -348,3 +348,90 @@ everything.
 54.6 % under 1 min, 0.01 % refused), K = 7 if the load is expected 20 % higher. The step
 from K_min to the recommendation rests on the 2-point / 30 s threshold: with a 1-point
 threshold the rule goes one server further; raise the unit cost and it stops earlier.
+
+## 11. Which backup rule keeps the return time under 5 minutes? (E3b, issue #14)
+
+Run: `results/e3b_backup_5min/20261207-153404_2defe91` — figure `fig_backup_5min.png`,
+tables `summary.csv` (one line per configuration) and `comparison.csv` (each configuration
+against no backup, per criterion). The two tables were rebuilt from `replications.csv` by
+`analyse()` after the minimum-gain rule was added (same simulations).
+Script: `experiments/e3b_backup_5min.py` (`uv run python -m experiments.run e3b`).
+
+**What we did.** K = 4, ks = ∞, kf = 5, fast backup server (20 per min), 1 unit = 1 min,
+50 replications of 150,000 tags, common seeds within a scenario (seed 20,000 + r, as E3-C).
+13 configurations: no backup; random backup p = 0.25, 0.5, 0.75 and systematic backup
+p = 1, each with a mean re-send delay of 0.25, 1 and 4 min. Five scenarios: the two of
+E3-C (λ = 3.2, send load 0.8 and 0.95), and λ = 2.4 (test load 0.6) with send load 0.8,
+0.7 and 0.6. The last three were added because in the Q2 scenarios the test stage alone
+already breaks the target (p95 of the delivered results 5.6 min without any blank page
+counted), so nothing the backup does could meet it.
+
+**Which jobs enter which statistic.**
+
+| Statistic | Jobs |
+|---|---|
+| blank page seen first, recovered, never delivered | finished corrections (test run ended, arrived after warm-up) |
+| mean, variance, p95 of the return time (`sojourn_*`) | delivered results only, recovered ones with their re-send delays |
+| QoS ≤ 5 min, share ≤ 1 min (`qos5_exec`, `qos1_exec`) | finished corrections; a never-delivered result counts as late |
+| p95 over all (`p95_exec`) | finished corrections, never delivered = infinite; ≤ 5 iff QoS ≥ 95 % |
+| refusals | tags submitted; always 0 here (infinite execution queue) |
+
+The constraint "p95 ≤ 5 min" is checked over finished corrections (`meets_sla`, i.e.
+QoS ≥ 95 %): a result that never arrives is not returned in 5 minutes. Checked on delivered
+results only, a lost result would look like an improvement.
+
+**"Worth it" rule.** Against no backup, on per-replication metrics: Cohen's d ≥ 0.5 with a
+95 % CI excluding 0 **and** an absolute gain ≥ 2 percentage points (shares) or 0.5 min
+(times), on at least one client criterion, without QoS ≤ 5 min getting worse by the same
+standard. With 50 long replications |d| has a median of 10 over all comparisons, so d
+alone accepts almost any change; `worth_it_d` (d alone) is kept beside `worth_it`.
+
+**Result (QoS = share of finished corrections returned within 5 min; "best rule" = the
+"worth it" configuration with the fewest lost results among the short re-send delays).**
+
+| Scenario | No backup: lost, QoS, p95 delivered | Best rule | With it: lost, QoS, p95 delivered | Meets 5 min? |
+|---|---|---|---|---|
+| Q2, send 0.8 | 6.66 %, 86.1 %, 5.61 | random 0.75, delay 0.25 | 3.33 %, 86.7 %, 6.08 | no configuration |
+| Q2, send 0.95 | 12.2 %, 79.0 %, 5.97 | random 0.5, delay 0.25 | 9.97 %, 78.4 %, 6.45 | no configuration |
+| λ 2.4, send 0.8 | 6.67 %, 89.8 %, 4.69 | random 0.75, delay 0.25 | 3.41 %, 90.1 %, 5.40 | no configuration |
+| λ 2.4, send 0.7 | 3.85 %, 93.6 %, 4.35 | systematic, delay 0.25 | 0 %, 94.8 %, 5.06 | no (94.77 % ± 0.06) |
+| λ 2.4, send 0.6 | 1.93 %, 96.1 %, 4.06 | systematic, delay 0.25 | 0 %, 97.3 %, 4.32 | **all 13 configurations** |
+
+- **Only the send-load-0.6 scenario meets the 5-minute constraint, with or without
+  backup.** Systematic backup with a 0.25-min re-send delay comes closest at send load 0.7
+  (QoS 94.77 %, p95 over all 5.06 min) but stays below.
+- The backup never adds capacity: every re-sent result takes a place in the send queue, so
+  the share of students who first see a blank page always rises (send 0.7, systematic:
+  3.85 % → 9.74 %) and the answer under 1 min falls (24.4 % → 20.6 %).
+- **Systematic backup removes every loss but is harmful near saturation**: at send load
+  0.95, QoS falls from 79.0 % to 49.9 % and the p95 of delivered results goes from 6.0 to
+  24 min (d = −19 on QoS). At send load 0.8 it also lowers QoS (−0.8 to −2.3 points).
+- **The re-send delay matters as much as p.** A 4-min delay always does worst (each
+  recovered result waits 6.6 to 15.5 min on average); 0.25 min does best. A short delay
+  does not flood the send queue in these runs because the backlog of saved results stays
+  small below saturation.
+- Random backup: p = 0.75 with a 0.25-min delay halves losses at send load 0.8 (6.66 % →
+  3.33 %, d = 34, CI [29, 38]) with QoS +0.6 point and p95 +0.47 min: worth it by the rule,
+  but the 5-min target stays out of reach.
+- At send load 0.6, systematic backup with a 0.25-min delay removes the last 1.93 % of
+  lost results (d = 45, CI [39, 51]) and raises QoS from 96.1 % to 97.3 % (+1.2 points,
+  d = 12), for +0.26 min of p95. **Not "worth it" under the minimum-gain rule** (1.93 and
+  1.2 points are below 2 points: there are not 2 points left to gain), worth it under d alone.
+
+**Decision / recommendation.**
+
+1. The 5-minute target is a matter of **capacity, not backup**: keep the send server at
+   load ≤ 0.6 (with kf = 5) and the test servers at load ≤ 0.6 (here λ = 2.4 for K = 4).
+   With λ = 3.2 (test load 0.8), no backup rule and no send speed tested meets it.
+2. Where the target is met (send load ≤ 0.6), use a **systematic backup with a short
+   re-send delay (≈ 15 s)**: 0 lost results, QoS 97.3 %, p95 4.3 min. It is below the
+   2-point practical threshold because only 1.9 % is left to save; we recommend it anyway
+   because criterion 2 says "ideally 0 blank page" and the cost (+0.26 min of p95, −3.1
+   points under 1 min) keeps every constraint. Storage cost (qualitative): every result
+   is stored, but only until delivered; the backup server is far from saturation (20 per
+   min for 2.4 results per min).
+3. Between send load 0.6 and 0.8, prefer **random p = 0.75, delay 0.25 min** if the
+   p95 constraint is binding (send 0.7: QoS 94.6 %, p95 4.68) or systematic if losses
+   matter more (QoS 94.8 %, p95 5.06). Neither meets 5 min: raise kf or μ_send instead.
+4. Never use a long re-send delay (≥ 4 min), and **no systematic backup at send load
+   ≥ 0.8**: it trades a few percent of losses for a collapse of the return time.

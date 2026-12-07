@@ -47,6 +47,7 @@ run is stamped with the commit it was produced from.
 | E1 | Waterfall with infinite queues: behaviour against load, size of the two queues over time (`fig_queues`) | Waterfall 1 |
 | E2 | Finite queues: refused tags and blank pages; part D crosses ks and kf at fixed K (`fig_buffers`) | Waterfall 2 |
 | E3 | Backup of the results, systematic or random; part C reruns E2 scenarios with and without backup (`fig_backup_q2`) | Waterfall 3 |
+| E3b | Which backup rule (none, random p, systematic; re-send delay) keeps the return time p95 ≤ 5 min? Cohen's d against no backup (`fig_backup_5min`, `summary.csv`, `comparison.csv`) | Waterfall 3 |
 | E4 | Two populations, the dam on ING, and alternative systems | Channels and dams |
 | E5 | Sizing K: bounded Waterfall, K = 2..8, client criteria against cost, Cohen's d for K vs K + 1, λ ± 20 % (`summary_sizing.csv`, `fig_sizing`) | Waterfall, sizing (ADR-001) |
 

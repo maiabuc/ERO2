@@ -12,6 +12,7 @@ EXPERIMENTS = {
     "e1": "e1_waterfall",
     "e2": "e2_finite_queues",
     "e3": "e3_backup",
+    "e3b": "e3b_backup_5min",
     "e4": "e4_channels_dams",
     "e5": "e5_sizing",
 }

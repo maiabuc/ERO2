@@ -31,6 +31,7 @@ the videos, the second lecture and the TP have not been seen yet.
 | E4 Two populations, dam, alternatives (Channels and dams) | `experiments/e4_channels_dams.py` | Done, under our reading of the dam |
 | E5 Sizing K: bounded Waterfall, K = 2..8, cost vs QoS, Cohen's d K vs K + 1, λ ± 20 % | `experiments/e5_sizing.py` | Done (2026-12-07): K_min = 4, recommended K = 6 (7 at +20 %) |
 | Cohen's d with bootstrap CI | `qsim/metrics.py` (`cohen_d`) | Tested; reusable by the other comparisons |
+| E3b Backup against the 5-min target: 13 configurations × 5 scenarios, Cohen's d vs no backup (issue #14) | `experiments/e3b_backup_5min.py` | Done (2026-12-07); recommendation in `ITERATIONS.md` §11 |
 | Hypotheses and metric ranking | `MODEL.md` | Draft |
 | Questionnaire and interview guide | `SURVEY.md` | Draft, not sent |
 | Iteration log | `ITERATIONS.md` | Nine iterations recorded |
