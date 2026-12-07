@@ -13,6 +13,7 @@ EXPERIMENTS = {
     "e2": "e2_finite_queues",
     "e3": "e3_backup",
     "e4": "e4_channels_dams",
+    "e5": "e5_sizing",
 }
 
 
