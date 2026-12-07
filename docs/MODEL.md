@@ -17,7 +17,7 @@ what would make us change it. Values marked **placeholder** are not based on rea
 | H7 | **Populations**: ING tags 10 times more often than PREPA; a PREPA run is 5 times longer. | Placeholder |
 | H8 | **Dam**: periodic, closed for `tb` then open for `tb/2`, starting closed. While it is closed no ING run can start; ING tags wait in the queue (a variant refuses them instead: `gate_mode="reject"`). Runs already started finish normally. PREPA is never blocked. | Our reading; to confirm |
 | H9 | No preemption, no server failure, no timeout on a run, no limit on tags per student. | Simplification |
-| H10 | **Statistics**: 30 independent replications per point, about 150,000 tags each, first 10% discarded as warm-up, 95% Student confidence intervals over replications. | Method |
+| H10 | **Statistics**: 50 replications per point (30 before ADR-001), about 150,000 tags each, first 10% discarded as warm-up, 95% Student confidence intervals over replications. | Method |
 
 Two seeding schemes are used, on purpose (`independent_seeds` in `qsim.bench.sweep`):
 
@@ -83,3 +83,17 @@ it holds with both terms possibly non-zero.
 only, from the tag to the delivery. Recovered results are included, with their retry
 delays. Refused tags and blank pages never delivered are excluded: they have no delivery
 time, and are counted by the rates above instead.
+
+**Deadline shares** (`sojourn_le_1`, `sojourn_le_5`): share of delivered results whose
+sojourn is at most 1 or 5 minutes (1 time unit = 1 min, ADR-001). `sojourn_le_5` is the QoS
+of `GOAL.md`. E5 also reports `qos_submitted = sojourn_le_5 × p_served`, where refused tags
+and blank pages count as late.
+
+## Is a change worth it? (`qsim.metrics.cohen_d`)
+
+Cohen's d = (mean B − mean A) / pooled standard deviation, one value per replication. The
+95 % CI is a percentile bootstrap (2,000 resamples), resampling replications as pairs when
+both configurations used the same seeds. With about 150,000 tags per replication the
+between-replication spread is tiny, so d is often above 10 for gains nobody would notice:
+d ≥ 0.5 is necessary, never sufficient. E5 adds a materiality threshold on the absolute gain
+(see `ITERATIONS.md`, section 9).

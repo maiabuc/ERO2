@@ -1,6 +1,6 @@
 # Status: what is done, what is doable, what needs more information
 
-Last updated 2026-11-17. Sources: the Moodle page of the course (`course/sujet.md`), the
+Last updated 2026-12-07. Sources: the Moodle page of the course (`course/sujet.md`), the
 evaluation grid, the slides of the first lecture and the course notebook. The TD sheets,
 the videos, the second lecture and the TP have not been seen yet.
 
@@ -29,9 +29,11 @@ the videos, the second lecture and the TP have not been seen yet.
 | E2 Waterfall, finite queues (Waterfall 2) | `experiments/e2_finite_queues.py` | Done |
 | E3 Backup, systematic or random (Waterfall 3) | `experiments/e3_backup.py` | Done, under our reading of "back-up" |
 | E4 Two populations, dam, alternatives (Channels and dams) | `experiments/e4_channels_dams.py` | Done, under our reading of the dam |
+| E5 Sizing K: bounded Waterfall, K = 2..8, cost vs QoS, Cohen's d K vs K + 1, λ ± 20 % | `experiments/e5_sizing.py` | Done (2026-12-07): K_min = 4, recommended K = 6 (7 at +20 %) |
+| Cohen's d with bootstrap CI | `qsim/metrics.py` (`cohen_d`) | Tested; reusable by the other comparisons |
 | Hypotheses and metric ranking | `MODEL.md` | Draft |
 | Questionnaire and interview guide | `SURVEY.md` | Draft, not sent |
-| Iteration log | `ITERATIONS.md` | Eight iterations recorded |
+| Iteration log | `ITERATIONS.md` | Nine iterations recorded |
 | Q1 queue sizes over time, Q2 ks × kf grid at fixed K, Q3.1 backup on a Q2 scenario, M/M/1/k check | E1-D, E2-D, E3-C, E0 | Done (2026-11-17) |
 | Report outline | `REPORT_OUTLINE.md` | Outline only |
 | Course notebook repaired | `course/simuler-une-file-dattente.ipynb` | Opens in Jupyter |
@@ -43,7 +45,7 @@ the videos, the second lecture and the TP have not been seen yet.
 | Send the survey to first-year students and book the interviews | Only needs a form tool and a channel; it has the longest lead time |
 | Arrivals that react to the system: re-tag after a refusal, rush before a deadline, limit of tags per student | The engine already re-injects jobs (backup); real behaviour will come from the survey, but the mechanism can be built and explored first |
 | Dam variants: refuse ING tags instead of holding them, other open/closed ratios | Already parameters (`gate_mode`, `open_ratio`); only the runs are missing |
-| Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. Varying K is now in scope (ADR-001) |
+| Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. K itself is sized in E5 |
 | Report: sections 3 to 9 of the outline | The material is in `MODEL.md`, `ITERATIONS.md` and `results/` |
 | Demonstration notebook for the defence | Everything is importable from `qsim` |
 
