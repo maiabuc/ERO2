@@ -14,6 +14,9 @@ def test_paired_dz_formula_sign_and_ci():
     assert np.isclose(e["d_z"], diff.mean() / diff.std(ddof=1))
     assert e["d_z"] > 0 and e["d_z_lo"] < e["d_z"] < e["d_z_hi"] and e["d_z_lo"] > 0
     assert e["verdict"] == "better" and np.isclose(e["gain"], diff.mean())
+    # a consistent but tiny gain passes on d alone, not with the minimum practical gain
+    tiny = paired_effect(base, base - 0.01, higher_is_better=False, min_gain=0.5)
+    assert tiny["verdict"] == "better" and tiny["verdict_practical"] == "same"
 
 
 def test_no_effect_is_not_worth_it():

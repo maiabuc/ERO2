@@ -19,16 +19,17 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import ProcessPoolExecutor
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from experiments.effect_size import paired_effect
+from experiments.effect_size import MIN_GAIN, paired_effect
 from experiments.protocol import COHEN_D_MIN, QOS_MIN_SHARE, SLA_MAX_MIN, TARGET_MIN, n_rep_for
 from qsim import simulate as run_sim
-from qsim.bench import ci_summary, new_run_dir, save_config, save_table
+from qsim.bench import ci_summary, git_revision, new_run_dir, save_config, save_table
 from qsim.metrics import summarize
 from qsim.scenarios import channels
 
@@ -142,10 +143,8 @@ def compare(reps: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
             prefix = "" if pop == "all" else f"{pop}_"
             for metric, higher, crit, unit in CRITERIA:
                 col = f"{prefix}{metric}"
-                e = paired_effect(b[col], alt[col], higher, COHEN_D_MIN)
-                if unit == "pp":
-                    for k in ("base", "alt", "gain", "gain_ci"):
-                        e[k] *= 100
+                scale = 100.0 if unit == "pp" else 1.0
+                e = paired_effect(b[col] * scale, alt[col] * scale, higher, COHEN_D_MIN, min_gain=MIN_GAIN[unit])
                 rows.append({"rho": rho, **dict(zip(keys, rest)), "population": pop, "criterion": crit,
                              "metric": metric, "unit": unit, "higher_is_better": higher, **e})
     return pd.DataFrame(rows)
@@ -157,8 +156,11 @@ def decision_matrix(systems: pd.DataFrame, effects: pd.DataFrame) -> pd.DataFram
     Hard criterion (eliminatory): the system is stable for both populations, and a population
     meeting the SLA under FIFO (p95 <= 5 min and QoS >= 95 %) still meets it. PREPA cannot meet it under H7 (a PREPA run
     alone has p95 = 5 ln 20 = 15 min), so for PREPA criterion 1 is scored, not eliminatory.
-    Worth it (docs/GOAL.md): passes the hard filter and is "better" (d_z >= 0.5, CI > 0) on
-    at least one criterion metric for one population. Score: sum over populations and
+    Worth it (docs/GOAL.md): passes the hard filter and is "better" (d_z >= 0.5, CI > 0, and
+    gain >= 2 pp or 0.5 min) on at least one criterion metric for one population;
+    `worth_it_d_only` drops the minimum gain, for comparison. `status`: "worth it" (no
+    practical loss on criterion 1 for either population), "trade-off" (worth it for one
+    population at a criterion-1 cost for the other), "not worth it", "eliminated". Score: sum over populations and
     criteria of weight x value, values in [0, 1]: share <= 5 min, 1 - blank share,
     1 - refusal share, share <= 1 min.
     """
@@ -172,12 +174,20 @@ def decision_matrix(systems: pd.DataFrame, effects: pd.DataFrame) -> pd.DataFram
     m["hard_ok"] = ~m["unstable"] & ~m["ING_breaks_sla"] & ~m["PREPA_breaks_sla"]
 
     e = effects[effects["population"] != "all"]
-    for verdict in ("better", "worse"):
-        hits = e[e["verdict"] == verdict].assign(tag=lambda x: x["population"] + " " + x["metric"])
-        lists = hits.groupby(["rho", "system"])["tag"].agg(lambda s: "; ".join(s))
-        m[verdict] = [lists.get((r, s), "") for r, s in zip(m["rho"], m["system"])]
-    m.loc[m["system"] == REFERENCE, ["better", "worse"]] = "(reference)"
-    m["worth_it"] = m["hard_ok"] & (m["system"] != REFERENCE) & (m["better"] != "")
+    for col, tag in (("verdict_practical", ""), ("verdict", "_d_only")):
+        for verdict in ("better", "worse"):
+            hits = e[e[col] == verdict].assign(tag=lambda x: x["population"] + " " + x["metric"])
+            lists = hits.groupby(["rho", "system"])["tag"].agg(lambda s: "; ".join(s))
+            m[verdict + tag] = [lists.get((r, s), "") for r, s in zip(m["rho"], m["system"])]
+        m.loc[m["system"] == REFERENCE, ["better" + tag, "worse" + tag]] = "(reference)"
+        m["worth_it" + tag] = m["hard_ok"] & (m["system"] != REFERENCE) & (m["better" + tag] != "")
+    # does the gain for one population cost the other one on criterion 1 (practical verdicts)?
+    crit1 = e[(e["criterion"] == 1) & (e["verdict_practical"] == "worse")].groupby(["rho", "system"]).size()
+    costs1 = pd.Series([(r, s) in crit1.index for r, s in zip(m["rho"], m["system"])], index=m.index)
+    m["status"] = np.select(
+        [m["system"] == REFERENCE, ~m["hard_ok"], m["worth_it"] & costs1, m["worth_it"]],
+        ["reference", "eliminated", "trade-off", "worth it"], "not worth it",
+    )
 
     for (cw_name, cw), (pw_name, pw) in [(a, b) for a in CRITERION_WEIGHTS.items() for b in POP_WEIGHTS.items()]:
         score = 0.0
@@ -191,15 +201,19 @@ def decision_matrix(systems: pd.DataFrame, effects: pd.DataFrame) -> pd.DataFram
 
 
 def recommend(matrix: pd.DataFrame) -> pd.DataFrame:
-    """Per load: best worth-it system under the default weighting (else FIFO), and its robustness."""
+    """Per load: best worth-it system under the default weighting (else FIFO), and its robustness.
+
+    Candidates are FIFO and the systems that are worth it (trade-offs included); the winner
+    under every other weighting is listed to show how sensitive the ranking is.
+    """
     rows = []
     default = "_".join(DEFAULT_WEIGHTING)
     for rho, g in matrix.groupby("rho"):
         cand = g[g["worth_it"] | (g["system"] == REFERENCE)]
         best = cand.loc[cand[f"score_{default}"].idxmax()]
-        winners = {c[6:]: g.loc[g[c].idxmax(), "system"] for c in g if c.startswith("score_") and g[c].notna().any()}
+        winners = {c[6:]: cand.loc[cand[c].idxmax(), "system"] for c in cand if c.startswith("score_") and cand[c].notna().any()}
         rows.append({
-            "rho": rho, "recommended": best["system"], "label": LABELS[best["system"]],
+            "rho": rho, "recommended": best["system"], "label": LABELS[best["system"]], "status": best["status"],
             "winner_by_weighting": "; ".join(f"{k}: {v}" for k, v in winners.items()),
             "robust": len(set(winners.values())) == 1,
             **{f"{cls}_{k}": best[f"{cls}_{k}"] for cls, _ in CLASSES for k in ("sojourn_mean", "sojourn_p95", "share_le5", "share_le1", "p_refused_entry")},
@@ -227,6 +241,22 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     drop = [c for c in ("policy", "k_ing", "gate_mode") if c in reps]
     reps = reps.drop(columns=drop)
 
+    save_config(
+        run_dir, experiment=NAME, base=BASE, arrival_ratio=ARRIVAL_RATIO, n_rep=n_rep, jobs_per_replication=jobs,
+        warmup_frac=0.1, loads=LOADS, dam_tb=DAM_TB, seeds="replication r uses seed r in every scenario (paired)", quick=quick,
+    )
+    save_table(run_dir, "replications", reps)
+    return run_dir  # tables and figures: plot(run_dir), called next by experiments.run
+
+
+def analyse(run_dir: Path) -> None:
+    """Summaries, effect sizes, decision matrix and recommendation, from replications.csv only.
+
+    Cheap: rerun by `plot` (hence by `--plot-only`), so a change of the decision rules does
+    not need a new simulation. The rules used are written to analysis.json.
+    """
+    reps = pd.read_csv(run_dir / "replications.csv")
+    keys = ["scenario", "system", "rho", "tb", "lam_ing", "lam_prepa"]
     summary = ci_summary(reps, keys)
     summary = pd.concat([summary, stability(summary)], axis=1)
     systems = summary[summary["system"] != "dam_sweep"].assign(label=lambda d: d["system"].map(LABELS))
@@ -238,13 +268,12 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     matrix = decision_matrix(systems, effects[effects["system"] != "dam_sweep"])
     reco = recommend(matrix)
 
-    save_config(
-        run_dir, experiment=NAME, base=BASE, arrival_ratio=ARRIVAL_RATIO, n_rep=n_rep, jobs_per_replication=jobs,
-        warmup_frac=0.1, loads=LOADS, dam_tb=DAM_TB, seeds="replication r uses seed r in every scenario (paired)",
-        unstable_tol=UNSTABLE_TOL, cohen_d_min=COHEN_D_MIN, criterion_weights=CRITERION_WEIGHTS, pop_weights=POP_WEIGHTS,
-        default_weighting=DEFAULT_WEIGHTING, quick=quick,
-    )
-    save_table(run_dir, "replications", reps)
+    rules = {
+        "analysis_git_revision": git_revision(), "reference": REFERENCE, "effect_size": "paired Cohen's d_z, exact noncentral-t 95 % CI",
+        "cohen_d_min": COHEN_D_MIN, "min_practical_gain": MIN_GAIN, "unstable_tol": UNSTABLE_TOL,
+        "criteria": CRITERIA, "criterion_weights": CRITERION_WEIGHTS, "pop_weights": POP_WEIGHTS, "default_weighting": DEFAULT_WEIGHTING,
+    }
+    (run_dir / "analysis.json").write_text(json.dumps(rules, indent=2) + "\n")
     save_table(run_dir, "summary_fifo", fifo)
     save_table(run_dir, "summary_dam", dam)
     save_table(run_dir, "summary_systems", systems)
@@ -252,18 +281,16 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     save_table(run_dir, "decision_matrix", matrix)
     save_table(run_dir, "recommendation", reco)
 
+    pd.set_option("display.width", 250)
     cols = ["rho", "system", "unstable", "ING_sojourn_mean", "ING_sojourn_p95", "ING_share_le5", "ING_share_le1",
             "PREPA_sojourn_mean", "PREPA_sojourn_p95", "PREPA_share_le5", "PREPA_share_le1", "p_refused_entry"]
     print(systems[cols].round(3).to_string(index=False))
-    e = effects[(effects["population"] != "all") & effects["metric"].isin(["sojourn_p95", "share_le5", "sojourn_mean"])
-                & (effects["system"] != "dam_sweep")]
-    print(e[["rho", "scenario", "population", "metric", "base", "alt", "gain", "gain_rel", "d_z", "d_z_lo", "d_z_hi", "verdict"]].round(3).to_string(index=False))
-    print(matrix[["rho", "system", "hard_ok", "worth_it", "better", "worse"] + [c for c in matrix if c.startswith("rank_")]].to_string(index=False))
+    print(matrix[["rho", "system", "status", "worth_it", "worth_it_d_only", "better", "worse"]].to_string(index=False))
     print(reco.round(3).to_string(index=False))
-    return run_dir
 
 
 def plot(run_dir: Path) -> None:
+    analyse(run_dir)
     fifo = pd.read_csv(run_dir / "summary_fifo.csv")
     dam = pd.read_csv(run_dir / "summary_dam.csv")
     systems = pd.read_csv(run_dir / "summary_systems.csv")
@@ -367,7 +394,7 @@ def plot_criteria(run_dir: Path, systems: pd.DataFrame) -> None:
                             linewidth=1.6, elinewidth=1.0, markeredgecolor=style.SURFACE)
         axes[0, col].axhline(SLA_MAX_MIN, color=style.CRITICAL, linewidth=1.0, linestyle="--")
         axes[0, col].set_yscale("log")
-        style.plain_log_axis(axes[0, col].yaxis, [1, 2, 5, 10, 20, 50, 100])
+        style.plain_log_axis(axes[0, col].yaxis, [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000])
         axes[0, col].set_ylabel("p95 sojourn (min)")
         style.titled(axes[0, col], f"{cls}: 95th percentile of sojourn", "dashed: client limit 5 min; unstable points omitted")
         axes[1, col].axhline(QOS_MIN_SHARE * 100, color=style.CRITICAL, linewidth=1.0, linestyle="--")
