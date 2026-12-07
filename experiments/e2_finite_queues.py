@@ -11,6 +11,7 @@ D. both buffers at once, K = 4 fixed: ks x kf grid in two load cases (test serve
    pages over finished corrections: which buffer to change for which problem.
 """
 from __future__ import annotations
+from experiments.protocol import n_rep_for
 
 from pathlib import Path
 
@@ -41,7 +42,7 @@ def _blank_poisson(lam: float, servers: int, ks: int | None, mu_send: float, kf:
 
 
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
-    n_rep = n_rep or (5 if quick else 30)
+    n_rep = n_rep_for(quick, n_rep)
     jobs = 20_000 if quick else 150_000
     run_dir = new_run_dir(NAME, quick)
     horizon = lambda p: jobs / p["lam"]

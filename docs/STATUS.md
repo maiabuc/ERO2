@@ -43,7 +43,7 @@ the videos, the second lecture and the TP have not been seen yet.
 | Send the survey to first-year students and book the interviews | Only needs a form tool and a channel; it has the longest lead time |
 | Arrivals that react to the system: re-tag after a refusal, rush before a deadline, limit of tags per student | The engine already re-injects jobs (backup); real behaviour will come from the survey, but the mechanism can be built and explored first |
 | Dam variants: refuse ING tags instead of holding them, other open/closed ratios | Already parameters (`gate_mode`, `open_ratio`); only the runs are missing |
-| Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. Varying K is out of scope (see `ERO2_priorites_et_livrables.md`) |
+| Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. Varying K is now in scope (ADR-001) |
 | Report: sections 3 to 9 of the outline | The material is in `MODEL.md`, `ITERATIONS.md` and `results/` |
 | Demonstration notebook for the defence | Everything is importable from `qsim` |
 

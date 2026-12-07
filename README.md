@@ -1,5 +1,7 @@
 # ERO2 — the moulinette as a queueing system
 
+**Goal and client criteria:** [`docs/GOAL.md`](docs/GOAL.md). Decisions: [`docs/adr/`](docs/adr/).
+
 Simulation study for the SAE "Recherche Opérationnelle 2" (EPITA): model the automatic
 correction infrastructure as a queueing system, measure how it behaves, and recommend how
 to size and organise it.
@@ -28,7 +30,7 @@ Requires [uv](https://docs.astral.sh/uv/). From the project folder:
 uv sync                                   # create the environment
 uv run pytest                             # 23 checks, about 15 s
 uv run python -m experiments.run all --quick   # smoke test of every experiment, under a minute
-uv run python -m experiments.run all           # full benchmark, 30 replications per point
+uv run python -m experiments.run all           # full benchmark, 50 replications per point
 uv run python -m experiments.run e4 --plot-only  # redraw the figures of the latest run
 ```
 

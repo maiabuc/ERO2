@@ -15,7 +15,7 @@
 | **Must have** | **Enquête de terrain** auprès des étudiants de première année : le sujet impose que le travail « se base sur une enquête de terrain que vous ne pouvez ignorer ». Envoyer le questionnaire (`docs/SURVEY.md`), mener quelques entretiens et s’en servir pour choisir et classer les métriques (temps de séjour, refus, pages blanches) et fixer des seuils acceptables. | Questionnaire, nombre de répondants, synthèse des réponses et ce qu’elles changent dans le choix des métriques et dans les recommandations. |
 | **Should have** | Vérifier le simulateur sur une file du TD, par exemple en comparant le taux de refus simulé d’une M/M/1/k au taux théorique. Pour chaque comparaison, garder les mêmes conditions de départ et faire varier le paramètre étudié. | Un tableau **théorie vs simulation**, des graphiques comparables et un court mode d’emploi pour relancer les expériences. |
 | **Could have** | Exploiter des données réelles si l’école les fournit. Comparer une configuration supplémentaire ou tester un pic de rendus avant une deadline. | Une slide bonus ou une annexe avec la provenance des données et ce qu’elles changent dans vos conclusions. |
-| **Won’t have** | Déploiement sur la vraie moulinette, interface web, pipeline GitLab CI/CD, dimensionnement par variation du nombre de serveurs. | Aucun livrable d’infrastructure. GitLab peut servir à partager et versionner le travail. |
+| **Won’t have** | Déploiement sur la vraie moulinette, interface web, pipeline GitLab CI/CD. (Le dimensionnement par variation de K est passé en Must have, voir docs/adr/ADR-001.) | Aucun livrable d’infrastructure. GitLab peut servir à partager et versionner le travail. |
 
 ## Must do pour chaque étape
 

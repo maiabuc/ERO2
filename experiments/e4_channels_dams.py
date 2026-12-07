@@ -8,6 +8,7 @@ B. the dam: ING blocked for tb, open for tb / 2, against the length tb;
 C. other queueing systems: priorities and dedicated channels.
 """
 from __future__ import annotations
+from experiments.protocol import n_rep_for
 
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def rates(rho: float) -> dict[str, float]:
 
 
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
-    n_rep = n_rep or (5 if quick else 30)
+    n_rep = n_rep_for(quick, n_rep)
     jobs = 20_000 if quick else 150_000
     run_dir = new_run_dir(NAME, quick)
     horizon = lambda p: jobs / (p["lam_ing"] + p["lam_prepa"])

@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("names", nargs="+", choices=[*EXPERIMENTS, "all"])
     parser.add_argument("--quick", action="store_true", help="few short replications, to check that everything runs")
-    parser.add_argument("--reps", type=int, default=None, help="replications per point (default 30)")
+    parser.add_argument("--reps", type=int, default=None, help="replications per point (default 50, see experiments/protocol.py)")
     parser.add_argument("--plot-only", action="store_true", help="redraw the figures of the latest run")
     args = parser.parse_args()
     names = list(EXPERIMENTS) if "all" in args.names else args.names

@@ -13,6 +13,7 @@ C. (Q3.1) two scenarios of E2 that produce blank pages, rerun with identical par
    unavailable.
 """
 from __future__ import annotations
+from experiments.protocol import n_rep_for
 
 from pathlib import Path
 
@@ -34,7 +35,7 @@ SPEEDS = [(20.0, "fast (20 per time unit)"), (5.0, "tight (5)"), (3.4, "too slow
 
 
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
-    n_rep = n_rep or (5 if quick else 30)
+    n_rep = n_rep_for(quick, n_rep)
     jobs_a = 20_000 if quick else 150_000
     jobs_b = 10_000 if quick else 30_000  # shorter: retries make overloaded runs expensive
     run_dir = new_run_dir(NAME, quick)

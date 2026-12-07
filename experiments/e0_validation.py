@@ -8,6 +8,7 @@ included), so k = 1 + waiting places. Its comparison is also saved as a standalo
 `table_mm1k.csv`.
 """
 from __future__ import annotations
+from experiments.protocol import n_rep_for
 
 from pathlib import Path
 
@@ -34,7 +35,7 @@ def _compare(rows, case, point, row, metric, theory_value):
 
 
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
-    n_rep = n_rep or (5 if quick else 30)
+    n_rep = n_rep_for(quick, n_rep)
     jobs = 20_000 if quick else 150_000  # jobs per replication
     run_dir = new_run_dir(NAME, quick)
     comparisons: list[dict] = []
