@@ -54,7 +54,8 @@ POLICIES = [
 LABELS = {key: label for key, _, label in POLICIES}
 CLASSES = (("ING", style.BLUE), ("PREPA", style.ORANGE))
 POPS = ("ING", "PREPA", "all")
-UNSTABLE_TOL = 0.01  # a population is unstable if > 1 % of its tags are still inside at the end
+UNSTABLE_TOL = 0.01  # unstable if the backlog grows faster than 1 % of the arrival rate
+STABILITY_REPS = 10  # replications rerun to check stability per population
 
 # client criteria (docs/GOAL.md), in order, and the metric used for each
 #   (metric, higher_is_better, criterion number, unit of the gain)
@@ -107,7 +108,19 @@ def _run(task: tuple) -> dict:
     return {**point, "seed": seed, **summarize(res, warmup), **client_metrics(res.tops, warmup)}
 
 
-def _sweep(points: list[dict], n_rep: int, jobs: int) -> pd.DataFrame:
+def _points() -> list[dict]:
+    points = [
+        {"scenario": key, "system": key, "rho": rho, **params, **rates(rho)}
+        for key, params, _ in POLICIES for rho in LOADS
+    ]
+    points += [
+        {"scenario": f"dam_tb{tb:g}", "system": "dam_sweep", "rho": rho, "policy": "dam", "tb": tb, **rates(rho)}
+        for rho in DAM_LOADS for tb in DAM_TB
+    ]
+    return points
+
+
+def _sweep(points: list[dict], n_rep: int, jobs: int, run=None) -> pd.DataFrame:
     """n_rep replications of every point; replication r uses seed r everywhere (paired)."""
     accepted = {"K", "mu_ing", "mu_prepa", "mu_send", "policy", "tb", "open_ratio", "gate_mode", "k_ing", "lam_ing", "lam_prepa"}
     tasks = []
@@ -117,17 +130,54 @@ def _sweep(points: list[dict], n_rep: int, jobs: int) -> pd.DataFrame:
         tasks += [(params, horizon, r, p) for r in range(n_rep)]
     workers = os.cpu_count() or 1
     with ProcessPoolExecutor(workers) as pool:
-        rows = list(pool.map(_run, tasks, chunksize=max(1, len(tasks) // (workers * 8))))
+        rows = list(pool.map(run or _run, tasks, chunksize=max(1, len(tasks) // (workers * 8))))
     return pd.DataFrame(rows)
 
 
-def stability(summary: pd.DataFrame) -> pd.DataFrame:
-    """Stability flags per population and overall (share of tags still inside at the end)."""
+def class_growth(tops: pd.DataFrame, t0: float, t1: float) -> dict[str, float]:
+    """Net accumulation of each population's tags over [t0, t1], relative to its arrival rate.
+
+    About 0 when the population is stable, > 0 when its backlog grows without bound. Runs are
+    drained (every tag finishes), so a tag is "present" at t if it arrived and departs after t.
+    """
+    out = {}
+    for cls, _ in CLASSES:
+        d = tops[tops["cls"] == cls]
+        t_in, t_out = d["t_arval_sys"].to_numpy(), d["t_depart_sys"].fillna(np.inf).to_numpy()
+        present = lambda t: int(((t_in <= t) & (t_out > t)).sum())
+        rate = ((t_in >= t0) & (t_in <= t1)).sum() / (t1 - t0)
+        out[f"{cls}_growth_rel"] = (present(t1) - present(t0)) / (t1 - t0) / rate if rate else np.nan
+    return out
+
+
+def _run_stability(task: tuple) -> dict:
+    params, horizon, seed, point = task
+    res = run_sim(channels(**params), horizon, seed=seed)
+    return {**point, "seed": seed, **class_growth(res.tops, 0.1 * horizon, horizon)}
+
+
+def stability_check(run_dir: Path, n_rep: int, jobs: int) -> pd.DataFrame:
+    """Per-population stability on the first `n_rep` replications (same seeds, so same runs).
+
+    A separate pass because `summarize` only measures the overall accumulation, which hides
+    a small population diverging (PREPA is 1 tag in 11). Saved as stability_by_class.csv.
+    """
+    reps = _sweep(_points(), n_rep, jobs, _run_stability)
+    out = reps.groupby(["scenario", "rho"], as_index=False)[[f"{c}_growth_rel" for c, _ in CLASSES]].mean()
+    save_table(run_dir, "stability_by_class", out)
+    return out
+
+
+def stability(summary: pd.DataFrame, by_class: pd.DataFrame) -> pd.DataFrame:
+    """Stability flags, overall and per population: backlog growing faster than 1 % of arrivals."""
+    g = summary[["scenario", "rho"]].merge(by_class, on=["scenario", "rho"], how="left")
+    g.index = summary.index
     out = pd.DataFrame(index=summary.index)
     out["unstable_all"] = summary["n_sys_growth"] > UNSTABLE_TOL * summary["arrival_rate"]
     for cls, _ in CLASSES:
-        out[f"unstable_{cls}"] = summary[f"{cls}_p_in_system"] > UNSTABLE_TOL
-    out["unstable"] = out.any(axis=1)
+        out[f"{cls}_growth_rel"] = g[f"{cls}_growth_rel"]
+        out[f"unstable_{cls}"] = g[f"{cls}_growth_rel"] > UNSTABLE_TOL
+    out["unstable"] = out[["unstable_all", *[f"unstable_{c}" for c, _ in CLASSES]]].any(axis=1)
     return out
 
 
@@ -227,15 +277,7 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     jobs = 20_000 if quick else 150_000
     run_dir = new_run_dir(NAME, quick)
 
-    points = [
-        {"scenario": key, "system": key, "rho": rho, **params, **rates(rho)}
-        for key, params, _ in POLICIES for rho in LOADS
-    ]
-    points += [
-        {"scenario": f"dam_tb{tb:g}", "system": "dam_sweep", "rho": rho, "policy": "dam", "tb": tb, **rates(rho)}
-        for rho in DAM_LOADS for tb in DAM_TB
-    ]
-    reps = _sweep(points, n_rep, jobs)
+    reps = _sweep(_points(), n_rep, jobs)
     reps["tb"] = reps["tb"] if "tb" in reps else np.nan
     keys = ["scenario", "system", "rho", "tb", "lam_ing", "lam_prepa"]
     drop = [c for c in ("policy", "k_ing", "gate_mode") if c in reps]
@@ -246,6 +288,7 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
         warmup_frac=0.1, loads=LOADS, dam_tb=DAM_TB, seeds="replication r uses seed r in every scenario (paired)", quick=quick,
     )
     save_table(run_dir, "replications", reps)
+    stability_check(run_dir, min(n_rep, STABILITY_REPS), jobs)
     return run_dir  # tables and figures: plot(run_dir), called next by experiments.run
 
 
@@ -258,7 +301,7 @@ def analyse(run_dir: Path) -> None:
     reps = pd.read_csv(run_dir / "replications.csv")
     keys = ["scenario", "system", "rho", "tb", "lam_ing", "lam_prepa"]
     summary = ci_summary(reps, keys)
-    summary = pd.concat([summary, stability(summary)], axis=1)
+    summary = pd.concat([summary, stability(summary, pd.read_csv(run_dir / "stability_by_class.csv"))], axis=1).copy()
     systems = summary[summary["system"] != "dam_sweep"].assign(label=lambda d: d["system"].map(LABELS))
     fifo = systems[systems["system"] == REFERENCE]
     dam = summary[summary["system"] == "dam_sweep"]

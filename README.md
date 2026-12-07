@@ -28,10 +28,10 @@ Requires [uv](https://docs.astral.sh/uv/). From the project folder:
 
 ```sh
 uv sync                                   # create the environment
-uv run pytest                             # 23 checks, about 15 s
+uv run pytest                             # 26 checks, about 15 s
 uv run python -m experiments.run all --quick   # smoke test of every experiment, under a minute
 uv run python -m experiments.run all           # full benchmark, 50 replications per point
-uv run python -m experiments.run e4 --plot-only  # redraw the figures of the latest run
+uv run python -m experiments.run e4 --plot-only  # redraw the figures of the latest run (E4: also recomputes its analysis tables)
 ```
 
 A full run writes to `results/<experiment>/<UTC time>_<git revision>/`; quick runs go to
@@ -46,7 +46,7 @@ run is stamped with the commit it was produced from.
 | E1 | Waterfall with infinite queues: behaviour against load, size of the two queues over time (`fig_queues`) | Waterfall 1 |
 | E2 | Finite queues: refused tags and blank pages; part D crosses ks and kf at fixed K (`fig_buffers`) | Waterfall 2 |
 | E3 | Backup of the results, systematic or random; part C reruns E2 scenarios with and without backup (`fig_backup_q2`) | Waterfall 3 |
-| E4 | Two populations, the dam on ING, and alternative systems | Channels and dams |
+| E4 | Two populations, the dam on ING, and alternative systems; per-population client criteria, paired Cohen's d against FIFO, decision matrix and recommendation per load (`effects.csv`, `decision_matrix.csv`, `recommendation.csv`) | Channels and dams |
 
 ## Using the simulator directly
 
@@ -62,5 +62,8 @@ summarize(result, warmup=2_000)         # sojourn time, refusal and blank-page s
 
 `qsim.metrics.staff_tops(result, "exec")` returns one stage with the column names of the
 course notebook (`t_arval_queue`, `t_arval_srv`, `t_depart_sys`...).
+
+"Is a change worth it?" (docs/GOAL.md): `experiments/effect_size.py` gives the paired Cohen's
+d_z with an exact 95 % CI and the minimum practical gain (2 pp or 0.5 min) used next to it.
 
 Time is counted in mean test-suite runs, not in seconds: see [`docs/MODEL.md`](docs/MODEL.md).

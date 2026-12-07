@@ -125,7 +125,8 @@ reading of "back-up" (H6).
 
 ## 5. Two populations, the dam and the alternatives (E4)
 
-Run: `results/e4_channels_dams/20261013-101809_747fbfe` — figures `fig_fifo.png`, `fig_dam.png`, `fig_systems.png`
+Run: `results/e4_channels_dams/20261013-101809_747fbfe` (30 replications, superseded by
+§5 bis) — figures `fig_fifo.png`, `fig_dam.png`, `fig_systems.png`
 
 Setting: K = 4; ING tags 10 times more often; a PREPA run is 5 times longer.
 
@@ -160,6 +161,92 @@ described is not recommended. Dedicated channels lose the benefit of sharing ser
 **Open.** Which objective do students actually hold (mean, worst case, fairness)? The real
 ratio between the populations. Whether a gate that refuses instead of holding behaves
 differently.
+
+### 5 bis. E4 v2: 50 replications, client criteria per population, Cohen's d (#15, #10)
+
+Run: `results/e4_channels_dams/20261207-153526_e3ba146` — tables `summary_systems.csv`,
+`effects.csv`, `decision_matrix.csv`, `recommendation.csv`, `stability_by_class.csv`;
+figures `fig_criteria.png`, `fig_effects.png` (plus `fig_fifo`, `fig_dam`, `fig_systems`).
+Rules used for the analysis: `analysis.json` (rerun with `--plot-only`, no new simulation).
+
+Setting: K = 4, H7 populations, infinite buffers, 1 unit = 1 min, 50 replications of
+150,000 tags, 10 % warm-up, loads ρ = 0.5 to 0.9. Replication r uses seed r in every
+scenario: all comparisons are **paired** (same arrivals). Scenarios: shared FIFO (base),
+dam on ING tb = 1 (hold), the same dam refusing ING tags while closed, priority to ING,
+priority to PREPA, dedicated 2 + 2 and 3 + 1; dam tb sweep 0.25 to 32 at ρ = 0.5 and 0.7
+kept as raw results.
+
+**Method (#10).**
+
+- Unit of analysis: one replication. Metrics per population (ING, PREPA, all): mean and
+  p95 sojourn, share delivered ≤ 5 min and ≤ 1 min **over tags that left the system**
+  (a refused tag counts as not delivered, so refusing cannot buy QoS), refusals at entry,
+  blank pages.
+- Effect size: paired Cohen's d_z = mean(diff) / sd(diff), diff = alternative − FIFO
+  signed so that **d_z > 0 = better**; 95 % CI exact from the noncentral t distribution
+  (`experiments/effect_size.py`). d_av (mean difference over the mean of the two sds) is
+  reported too. Gains in minutes and percentage points with their 95 % paired CI.
+- Worth it: d_z ≥ 0.5 with CI excluding 0 **and** a minimum practical gain of 2 pp (share,
+  rate) or 0.5 min (time). With 50 long runs, d_z is between 5 and 40 for nearly every
+  difference (between-replication sd of a run average is tiny): d alone accepts gains of a
+  few seconds. The matrix keeps both verdicts (`worth_it`, `worth_it_d_only`).
+- Stability per population: backlog growth over the measured window relative to each
+  population's arrival rate, > 1 % = unstable (`stability_by_class.csv`, first 10
+  replications, same seeds). The overall check missed PREPA diverging under dedicated 3 + 1
+  at ρ = 0.8 (PREPA is 1 tag in 11).
+- Decision matrix: (0) stable for both populations; (1) hard: a population meeting the SLA
+  under FIFO (p95 ≤ 5 min and QoS ≥ 95 %) still meets it; then score = Σ population weight ×
+  Σ criterion weight × value, values share ≤ 5 min, 1 − blank, 1 − refused, share ≤ 1 min.
+  Default weights: rank-sum on the GOAL order (0.4, 0.3, 0.2, 0.1) and populations by tag
+  share (ING 10/11). Sensitivity: equal and lexicographic criterion weights, equal
+  population weights. Candidates: FIFO and the systems worth it.
+
+**Result.**
+
+- **PREPA can never meet the hard criterion** under H7: a PREPA run alone lasts 5 min on
+  average, its p95 is 5 ln 20 ≈ 15 min. FIFO PREPA p95: 15.3 to 24.9 min. For PREPA,
+  criterion 1 is scored, not eliminatory.
+- FIFO meets the ING SLA up to ρ = 0.6 (p95 4.19 min, QoS 97.1 %) and misses it from 0.7
+  (p95 5.55, QoS 93.5 %; 0.8: 8.68, 84.4 %; 0.9: 17.9, 61.0 %).
+- Priority to ING (short runs), against FIFO:
+
+  | ρ | ING p95 (min) | ING QoS ≤ 5 min | PREPA p95 (min) | PREPA QoS ≤ 5 min |
+  |---|---|---|---|---|
+  | 0.6 | 4.19 → 3.74 (−0.45, d_z 10.8) | 97.1 → 98.3 % (+1.3 pp) | 15.6 → 16.5 (+0.9, d_z −7.2) | 58.9 → 56.8 % (−2.2 pp) |
+  | 0.7 | 5.55 → **4.23** (−1.32, d_z 13.0 [10.5, 15.6]) | 93.5 → **97.3 %** (+3.8 pp, d_z 13.8 [11.1, 16.5]) | 16.3 → 18.7 (+2.5, d_z −11.0) | 55.3 → 51.2 % (−4.1 pp, d_z −19.7) |
+  | 0.8 | 8.68 → **4.96** (−3.72, d_z 11.4 [9.1, 13.6]) | 84.4 → **95.1 %** (+10.7 pp, d_z 16.0 [12.8, 19.2]) | 18.0 → 25.1 (+7.1, d_z −10.7) | 48.0 → 41.6 % (−6.4 pp, d_z −21.6) |
+  | 0.9 | 17.9 → 5.99 (−11.9, d_z 6.8 [5.4, 8.2]) | 61.0 → 90.6 % (+29.6 pp, d_z 17.7) | 24.9 → 49.4 (+24.4, d_z −7.2) | 32.9 → 25.7 % (−7.2 pp, d_z −21.4) |
+
+- Priority to PREPA mirrors it: at ρ = 0.8 PREPA QoS +11.8 pp, ING QoS −4.6 pp and ING p95
+  8.68 → 11.9 min. It is the only alternative "worth it" without a criterion-1 cost
+  (ρ = 0.6: PREPA QoS +2.3 pp, ING changes below the practical floor).
+- Dam on ING (tb = 1, hold): costs ING at every load (ρ = 0.7: p95 5.55 → 14.0 min, QoS −21.5
+  pp, share ≤ 1 min −24.7 pp), helps PREPA a little (QoS +4.7 pp), unstable for ING at 0.9.
+  Eliminated at 0.6 (breaks the ING SLA). Not recommended, as in October.
+- Dam that refuses: refuses **66.7 % of ING tags** at every load (the gate is closed 2/3 of
+  the time). Low p95 for the ING tags that get in, but ING QoS falls to 33 %. Eliminated at
+  0.5 and 0.6, last on the score elsewhere.
+- Dedicated channels: 2 + 2 breaks the ING SLA from ρ = 0.5 and is unstable for ING from 0.8;
+  3 + 1 helps ING (ρ = 0.7: p95 3.89, QoS 98.2 %) but PREPA p95 goes to 45 min at 0.5 and
+  214 min at 0.7, unstable for PREPA from 0.8.
+- d_z with minimum gain vs d alone: at ρ = 0.5 every alternative except the eliminated ones
+  is "worth it" on d alone; none is with the practical floor.
+
+**Decision (recommendation per load range).**
+
+| Load ρ | Recommended | Why | Robust to weights? |
+|---|---|---|---|
+| ≤ 0.6 | **Keep shared FIFO** | ING SLA met; no alternative gains ≥ 2 pp / 0.5 min | 0.5 yes; 0.6 no: equal population weights pick priority to PREPA |
+| 0.7–0.8 | **Priority to ING (short runs), no preemption** | Only rule bringing ING back within the SLA (p95 ≤ 5 min, QoS ≥ 95 %) | No: with equal population weights priority to PREPA wins |
+| 0.9 | Priority to ING, **and add servers** | Best rule, yet ING still misses the SLA (p95 5.99, QoS 90.6 %) | Yes |
+
+The cost of priority to ING falls on PREPA (1 tag in 11): +2.5 min of p95 at 0.7, +7.1 at
+0.8, and its QoS −4 to −7 pp. Whether that is acceptable is a fairness choice the
+tag-weighted score makes implicitly; the ranking flips with equal population weights. A
+guard (ageing, or a cap on PREPA's wait) is the natural next variant.
+
+**Open.** Guarded priority (ageing). Real ING/PREPA ratio (H7). Sizing K for ρ ≥ 0.9.
+Buffers and backup are not varied here (E2, E3).
 
 ## 6. Which stage saturates? Size of the two queues (E1, part D)
 

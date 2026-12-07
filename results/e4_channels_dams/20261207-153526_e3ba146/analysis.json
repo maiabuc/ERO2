@@ -1,0 +1,83 @@
+{
+  "analysis_git_revision": "8fc3bda-dirty",
+  "reference": "fifo",
+  "effect_size": "paired Cohen's d_z, exact noncentral-t 95 % CI",
+  "cohen_d_min": 0.5,
+  "min_practical_gain": {
+    "pp": 2.0,
+    "min": 0.5
+  },
+  "unstable_tol": 0.01,
+  "criteria": [
+    [
+      "sojourn_p95",
+      false,
+      1,
+      "min"
+    ],
+    [
+      "share_le5",
+      true,
+      1,
+      "pp"
+    ],
+    [
+      "p_blank",
+      false,
+      2,
+      "pp"
+    ],
+    [
+      "p_refused_entry",
+      false,
+      3,
+      "pp"
+    ],
+    [
+      "share_le1",
+      true,
+      4,
+      "pp"
+    ],
+    [
+      "sojourn_mean",
+      false,
+      4,
+      "min"
+    ]
+  ],
+  "criterion_weights": {
+    "rank-sum": [
+      0.4,
+      0.3,
+      0.2,
+      0.1
+    ],
+    "equal": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "lexicographic": [
+      1000000.0,
+      10000.0,
+      100.0,
+      1
+    ]
+  },
+  "pop_weights": {
+    "tag-share": {
+      "ING": 0.9090909090909091,
+      "PREPA": 0.09090909090909091
+    },
+    "equal": {
+      "ING": 0.5,
+      "PREPA": 0.5
+    }
+  },
+  "default_weighting": [
+    "rank-sum",
+    "tag-share"
+  ]
+}
