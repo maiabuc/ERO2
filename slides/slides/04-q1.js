@@ -1,68 +1,73 @@
-/* 04 · Q1 (E1): size of the two queues over time, one panel per case (stable, test servers
-   overloaded, send server overloaded), one click each; then the rule. */
+/* 04 · Q1 (E1): infinite queues, stable cases only (coaching 1: the overloaded panels where
+   the queue explodes, ρ > 1, are removed). Left: size of the two queues over time at the
+   reference load. Right: mean sojourn time against the load for K = 4, Jackson formula as a
+   curve, simulation as dots. */
 (function () {
   'use strict';
-  const PW = 500, PH = 340, PX = [140, 710, 1280], PY = 420;
-  const CASES = [
-    ['stable', 'Cas stable'],
-    ['exec_overload', 'Serveurs de test surchargés'],
-    ['send_overload', 'Serveur d\'envoi surchargé'],
-  ];
-
-  function nice(v) {
-    const p = Math.pow(10, Math.floor(Math.log10(v)));
-    const m = v / p;
-    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
-  }
+  const L1 = { x0: 230, x1: 880, y0: 720, y1: 400 };
+  const R1 = { x0: 1110, x1: 1780, y0: 720, y1: 400 };
 
   Deck.slide({
     id: 'q1',
     mount(root, api) {
-      const E = window.DATA.e1;
-      root.innerHTML = '<h2 class="headline">Q1 · Avec des files infinies, quel étage sature ?</h2>';
-      L.at('p', 'q1-model', 'Files infinies : M/M/4 → M/M/1, stable si <span class="math">ρ<sub>exec</sub></span> &lt; 1 et <span class="math">ρ<sub>send</sub></span> &lt; 1', root, 140, 216, 1100);
-      L.at('div', 'q1-leg', '<span><i class="is-exec"></i>file d\'exécution</span><span><i class="is-send"></i>file d\'envoi</span>', root, 1240, 222, 540);
+      const E = window.DATA.e1, T = E.traj;
+      root.innerHTML = '<h2 class="headline">Q1 · Stable tant que ρ &lt; 1 à chaque étage</h2>';
+      L.at('p', 'q1-model', 'Files infinies : M/M/4 → M/M/1 (réseau de Jackson), stable si <span class="math">ρ<sub>s</sub></span> = λ / (4 μ<sub>s</sub>) &lt; 1 et <span class="math">ρ<sub>f</sub></span> = λ / μ<sub>f</sub> &lt; 1', root, 140, 214, 1640);
 
-      this.panels = CASES.map(([key, title], k) => {
-        const C = E.cases[key];
-        const wrap = L.at('div', 'q1-panel', '', root, 0, 0);
-        wrap.dataset.step = k;
-        const x0 = PX[k] + 70, x1 = PX[k] + PW, y0 = PY + PH, y1 = PY;
-        const top = nice(Math.max(C.peak.exec, C.peak.send) * 1.05);
-        const sx = L.scale(0, E.horizon, x0, x1), sy = L.scale(0, top, y0, y1);
-        const over = C.rhoExec > 1 ? 'exec' : C.rhoSend > 1 ? 'send' : null;
-        L.at('p', 'q1-title' + (over ? ' danger' : ''), title, wrap, PX[k], 285, PW);
-        L.at('p', 'q1-rho num', '<span class="math">ρ<sub>exec</sub></span> = ' + L.fmt(C.rhoExec, 2).replace(/0$/, '') + ' · <span class="math">ρ<sub>send</sub></span> = ' + L.fmt(C.rhoSend, 2).replace(/0$/, ''), wrap, PX[k], 330, PW);
-        const s = L.layer(wrap, 'q1' + k);
-        [0, top / 2, top].forEach(v => {
-          L.svg('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v), class: 'grid' }, s);
-          L.at('p', 'tick right num', L.int(v), wrap, x0 - 100, sy(v) - 16, 88);
-        });
-        [0, 1500, 3000].forEach(v => L.at('p', 'tick center num', L.int(v), wrap, sx(v) - 50, y0 + 10, 100));
-        L.at('p', 'q1-unit', 'tags en attente', wrap, PX[k], PY - 46, PW);
-        L.at('p', 'q1-unit center', 'temps', wrap, x0, y0 + 42, x1 - x0);
-        const line = q => L.svg('path', { d: L.poly(C.series[q].map(([t, n]) => [sx(t), sy(n)])), class: 'q1-line is-' + q }, s);
-        const lines = [line('exec'), line('send')];
-        let note;
-        if (!over) note = 'Les deux files reviennent à zéro (pics : <b>' + C.peak.exec + '</b> et <b>' + C.peak.send + '</b>).';
-        else {
-          const drift = over === 'exec' ? C.lam - E.K * 1 : C.lam - C.muSend;
-          const name = over === 'exec' ? 'File d\'exécution' : 'File d\'envoi';
-          const law = over === 'exec' ? 'λ − K μ<sub>s</sub>' : 'λ − μ<sub>f</sub>';
-          note = name + ' : <b class="danger">' + L.int(C.last[over]) + '</b> tags à la fin. Dérive prévue <span class="math">' + law + '</span> = ' + L.fmt(drift, 1) + ', soit ' + L.int(drift * E.horizon) + '.';
-        }
-        L.at('p', 'q1-note', note, wrap, PX[k], y0 + 96, PW);
-        return lines;
+      // ---- left: queues over time (one run)
+      const s = L.layer(root, 'q1');
+      const top = 30;
+      const sx = L.scale(0, T.horizon, L1.x0, L1.x1), sy = L.scale(0, top, L1.y0, L1.y1);
+      L.at('p', 'q1-title', 'Taille des files dans le temps', root, 140, 278, 800);
+      L.at('p', 'q1-rho', 'λ = ' + L.fmt(T.lam, 1) + ' /min, μ<sub>s</sub> = ' + E.muS + ' /min, μ<sub>f</sub> = ' + E.muF + ' /min · <span class="math">ρ<sub>s</sub></span> = ' + L.fmt(T.rhoExec, 1) + ', <span class="math">ρ<sub>f</sub></span> = ' + L.fmt(T.rhoSend, 2) + ' · 1 run', root, 140, 326, 800);
+      [0, 10, 20, 30].forEach(v => {
+        L.svg('line', { x1: L1.x0, x2: L1.x1, y1: sy(v), y2: sy(v), class: 'grid' }, s);
+        L.at('p', 'tick right num', v, root, L1.x0 - 96, sy(v) - 16, 84);
       });
+      [0, T.horizon / 2, T.horizon].forEach(v => L.at('p', 'tick center num', L.int(v), root, sx(v) - 60, L1.y0 + 10, 120));
+      L.at('p', 'q1-unit center', 'temps (min)', root, L1.x0, L1.y0 + 46, L1.x1 - L1.x0);
+      L.at('p', 'q1-unit', 'tags en attente', root, L1.x0 - 90, L1.y1 - 40, 300);
+      L.at('div', 'q1-leg', '<span><i class="is-exec"></i>file d\'exécution</span><span><i class="is-send"></i>file d\'envoi</span>', root, 140 + 380, L1.y1 - 44, 520);
+      const line = q => L.svg('path', { d: L.poly(T.series[q].map(([t, n]) => [sx(t), sy(n)])), class: 'q1-line is-' + q }, s);
+      this.lines = [line('exec'), line('send')];
+      L.at('p', 'q1-note', 'Les deux files reviennent à zéro. Pics : <b>' + T.peak.exec + '</b> et <b>' + T.peak.send + '</b> tags.', root, 140, L1.y0 + 92, 800);
+
+      // ---- right: W against the load
+      const W = L.at('div', '', '', root, 0, 0);
+      W.dataset.step = 1;
+      const s2 = L.layer(W, 'q1b');
+      const ymax = 6;
+      const tx = L.scale(0, 1, R1.x0, R1.x1), ty = L.scale(0, ymax, R1.y0, R1.y1);
+      L.at('p', 'q1-title', 'Temps de séjour moyen <span class="math">W</span> (min)', W, 1010, 278, 800);
+      L.at('p', 'q1-rho', 'K = ' + E.K + ', μ<sub>s</sub> = ' + E.muS + ' /min, μ<sub>f</sub> = ' + E.muF + ' /min · ' + E.reps + ' rép. × ' + L.int(E.jobs) + ' tags, IC 95 %', W, 1010, 326, 800);
+      [0, 2, 4, 6].forEach(v => {
+        L.svg('line', { x1: R1.x0, x2: R1.x1, y1: ty(v), y2: ty(v), class: 'grid' }, s2);
+        L.at('p', 'tick right num', v, W, R1.x0 - 96, ty(v) - 16, 84);
+      });
+      [0, 0.25, 0.5, 0.75, 1].forEach(v => L.at('p', 'tick center num', v === 0 || v === 1 ? v : L.fmt(v, v === 0.5 ? 1 : 2), W, tx(v) - 50, R1.y0 + 10, 100));
+      L.svg('line', { x1: tx(1), x2: tx(1), y1: R1.y0, y2: R1.y1, class: 'grid-strong' }, s2);
+      L.at('p', 'q1-unit center', 'charge des serveurs de test <span class="math">ρ<sub>s</sub></span>', W, R1.x0, R1.y0 + 46, R1.x1 - R1.x0);
+      this.curve = L.svg('path', { d: L.poly(E.dense.filter(p => p[1] <= ymax).map(p => [tx(p[0]), ty(p[1])])), class: 'va-th' }, s2);
+      E.load.forEach(p => {
+        L.svg('line', { x1: tx(p.rho), x2: tx(p.rho), y1: ty(p.sim - p.ci), y2: ty(p.sim + p.ci), class: 'va-ci' }, s2);
+        L.svg('circle', { cx: tx(p.rho), cy: ty(p.sim), r: 9, class: 'va-dot' }, s2);
+      });
+      L.at('div', 'va-leg', '<span><i class="ln"></i>formule (Jackson)</span><span><i class="dt"></i>simulation</span>', W, R1.x0 + 10, R1.y1 - 44, 640);
+      const maxErr = Math.max.apply(null, E.load.map(p => Math.abs(p.err)));
+      L.at('p', 'q1-note', '<b>' + E.inCi + ' / ' + E.n + '</b> points : formule dans l\'IC 95 %, écart max ' + L.fmt(maxErr * 100, 1) + ' %.', W, 1010, R1.y0 + 92, 800);
+
+      const co = L.at('div', 'callout is-accent', '<div class="callout-h">À retenir</div><div class="callout-b">On sait <b>avant de simuler</b> si le système tient : il faut ρ &lt; 1 à chaque étage. Dans ce cas, la simulation colle à la formule.</div>', root, 140, 892, 1640);
+      co.dataset.step = 2;
     },
     step(root, i, dir, api) {
       const quick = dir !== 1 || api.reduced;
-      const tl = api.tl();
-      this.panels.forEach((lines, k) => {
-        if (k > i) return;
-        if (quick || k < i) lines.forEach(p => { L.prep(p); L.shown(p); });
-        else lines.forEach((p, j) => L.draw(tl, p, 0.3 + j * 0.15, 1.6, 'power1.inOut'));
-      });
+      if (i === 0) {
+        if (quick) this.lines.forEach(p => { L.prep(p); L.shown(p); });
+        else { const tl = api.tl(); this.lines.forEach((p, j) => L.draw(tl, p, 0.3 + j * 0.15, 1.6, 'power1.inOut')); }
+      } else if (i === 1) {
+        if (quick) { L.prep(this.curve); L.shown(this.curve); }
+        else L.draw(api.tl(), this.curve, 0.3, 1.2);
+      }
     },
   });
 })();
