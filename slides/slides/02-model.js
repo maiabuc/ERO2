@@ -1,5 +1,5 @@
-/* 02 · model: the tandem, live, with finite queues so that both losses show; then the
-   standard model and its stability condition; then our conventions. */
+/* 02 · model: the tandem, live, with finite queues so that both losses show; then our
+   conventions (units, load, replications), from DATA.meta. */
 (function () {
   'use strict';
   const GAP = 27, KS = 8, KF = 4;
@@ -22,10 +22,11 @@
       lab((G.q1[0] + G.q1[1]) / 2, CY + 140, 560, 'File pleine : tag refusé', 'danger');
       lab((G.q2[0] + G.q2[1]) / 2, CY + 140, 600, 'File pleine : page blanche', 'danger');
 
-      const co = L.at('div', 'callout', '<div class="callout-h">Nos conventions</div><div class="callout-b md-conv">' +
-        '<p>Unité de temps : la durée moyenne d\'un run de test, faute de chiffres réels.</p>' +
-        '<p>On garde toujours K = 4 serveurs de test et on fait varier λ, <span class="math">k<sub>s</sub></span>, <span class="math">k<sub>f</sub></span> et le backup.</p>' +
-        '<p>Chaque résultat est une moyenne sur 30 simulations de 150 000 tags, avec un IC à 95 %.</p></div>', root, 140, 680, 1640);
+      const D = window.DATA.meta;
+      const co = L.at('div', 'callout', '<div class="callout-h">Nos conventions, sur toutes les slides</div><div class="callout-b md-conv">' +
+        '<p><b>1 unité de temps = ' + D.unitMin + ' min</b> : hypothèse, faute de données réelles. Un run de test dure 1 min en moyenne (<span class="math">μ<sub>s</sub></span> = 1 /min).</p>' +
+        '<p>Charge <span class="math">ρ<sub>s</sub></span> = λ / (K μ<sub>s</sub>) à l\'exécution, <span class="math">ρ<sub>f</sub></span> = λ / μ<sub>f</sub> à l\'envoi : on ne montre que des cas <b>stables</b>, les deux &lt; 1.</p>' +
+        '<p>Chaque point : <b>' + D.reps + ' répétitions</b>, moyenne et <b>IC à ' + Math.round(D.ci * 100) + ' %</b>. K = 4 serveurs en référence, puis dimensionné.</p></div>', root, 140, 680, 1640);
       co.dataset.step = 1;
     },
   });

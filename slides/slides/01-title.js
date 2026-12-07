@@ -6,7 +6,7 @@
     id: 'title',
     mount(root, api) {
       root.innerHTML =
-        '<p class="tt-kicker">ERO2 · Coaching 1 · 3 décembre 2026</p>' +
+        '<p class="tt-kicker">ERO2 · Recherche opérationnelle 2 · EPITA</p>' +
         '<h1 class="tt-hero">La moulinette, un système de files d\'attente</h1>' +
         '<p class="tt-names">' + ['Nathan', 'Maia', 'Adrien', 'Erwan', 'Brieuc'].join('&ensp;·&ensp;') + '</p>';
       window.Flow(root, api, { cy: 540, src: 1010, q1: [1040, 1300], srv: 1385, q2: [1470, 1610], snd: 1690, out: 1790 },

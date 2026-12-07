@@ -11,16 +11,19 @@
   const ORDER = [
     ['title', 0, 'Titre', ''],
     ['model', 0, 'Le modèle', 'Le modèle'],
-    ['validation', 0, 'Validation M/M/1/k', 'Validation'],
-    ['q1', 0, 'Q1 · Quel étage sature', 'Q1 · Waterfall sans limite'],
+    ['validation', 0, 'Théorie vs simulation', 'Validation'],
+    ['q1', 0, 'Q1 · Stabilité', 'Q1 · Waterfall sans limite'],
+    ['criteria', 0, 'Critères client', 'Critères client'],
     ['q2', 0, 'Q2 · Quel buffer changer', 'Q2 · Waterfall avec limites'],
-    ['q31', 0, 'Q3.1 · Effet du backup', 'Q3.1 · Backup'],
-    ['survey', 0, 'Enquête de terrain', 'Enquête de terrain'],
-    ['next', 0, 'Où on en est', 'Suite'],
+    ['sizing', 0, 'Dimensionner K', 'Dimensionnement'],
+    ['backup', 0, 'Backup et 5 minutes', 'Q3 · Backup'],
+    ['channels', 0, 'ING / PREPA', 'Q4 · Channels and dams'],
+    ['summary', 0, 'Synthèse', 'Synthèse'],
+    ['reco', 0, 'Recommandations', 'Conclusion'],
     ['end', 0, 'Merci', ''],
   ];
-  const TOTAL_TARGET = 10 * 60;   // seconds: 10 min of talk, 20 min of discussion
-  const SPEAKER_TARGET = 10 * 60; // one voice for the whole talk
+  const TOTAL_TARGET = 15 * 60;   // seconds: 15 min of talk
+  const SPEAKER_TARGET = 15 * 60; // one voice for the whole talk
 
   const TOKENS = (() => {
     const cs = getComputedStyle(document.documentElement);
