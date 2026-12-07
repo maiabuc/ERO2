@@ -74,6 +74,10 @@
 #s-validation .va-cell.is-hi { background: var(--warn-soft); }
 #s-validation .va-n { font-size: 28px; }
 #s-validation .va-n b { font-size: 36px; }
+#s-validation .va-conv { border-collapse: collapse; font-size: 19px; line-height: 1.15; color: var(--ink-2); white-space: nowrap; }
+#s-validation .va-conv th { font-weight: 600; text-align: right; padding: 0 0 2px 14px; border-bottom: 1px solid var(--mute); }
+#s-validation .va-conv td { text-align: right; padding: 2px 0 0 14px; }
+#s-validation .va-conv th:first-child, #s-validation .va-conv td:first-child { text-align: left; padding-left: 0; }
 
 /* ---------- 04 Q1 ---------- */
 .q1-leg { display: flex; justify-content: flex-end; gap: 34px; font-size: 26px; }

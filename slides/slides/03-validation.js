@@ -1,6 +1,7 @@
 /* 03 · validation (E0, table_theory_vs_sim): stable loads only, the formula as the reference.
    Left: M/M/1 mean sojourn time against the load, formula as a curve, simulation as dots.
-   Right: largest relative error |sim - theory| / theory per model and load (4 models x 4 loads). */
+   Right: largest relative error |sim - theory| / theory per model and load (4 models x 4 loads),
+   then the convergence check (issue #22): first 30 seeds vs all 50, same run length. */
 (function () {
   'use strict';
   const B = { x0: 250, x1: 900, y0: 730, y1: 370 };
@@ -61,7 +62,13 @@
           c.style.height = CH + 'px';
         });
       });
-      L.at('p', 'va-n', '<b class="accent">' + E.inCi + ' / ' + E.n + '</b> valeurs théoriques dans l\'IC 95 % de la simulation', M, MX - 280, MY + 4 * CH + 26, 780);
+      L.at('p', 'va-n', '<b class="accent">' + E.inCi + ' / ' + E.n + '</b> valeurs théoriques dans l\'IC 95 %', M, MX - 280, MY + 4 * CH + 26, 780);
+      if (E.conv && E.conv.length) {
+        const pc = v => L.fmt(v * 100, 2) + ' %';
+        const head = '<tr><th>Même longueur de run</th><th>écart moyen</th><th>écart max</th><th>½ IC 95 % / théorie</th><th>dans l\'IC</th></tr>';
+        const body = E.conv.map(c => '<tr><td>' + c.reps + ' répétitions</td><td>' + pc(c.meanErr) + '</td><td>' + pc(c.maxErr) + '</td><td>' + pc(c.ci) + '</td><td>' + Math.round(c.inCi * c.n) + ' / ' + c.n + '</td></tr>').join('');
+        L.at('table', 'va-conv num', head + body, M, MX - 280, MY + 4 * CH + 70, 780);
+      }
 
       L.at('p', 'small', 'Points stables uniquement · ' + E.reps + ' répétitions × ' + L.int(E.jobs) + ' tags par point · IC 95 % de Student · 1 unité = 1 min', root, 140, 836, 1640);
       const W = E.worst;

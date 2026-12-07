@@ -25,9 +25,9 @@ sys.path.insert(0, str(ROOT))
 from qsim import theory  # noqa: E402
 
 RUNS = {
-    "e0": "results/e0_validation/20261207-153743_15195a7",
-    "e1": "results/e1_waterfall/20261207-155259_15195a7",
-    "e2": "results/e2_finite_queues/20261207-155931_15195a7",
+    "e0": "results/e0_validation/20261207-200643_9b2d58f",
+    "e1": "results/e1_waterfall/20261207-202229_9b2d58f-dirty",
+    "e2": "results/e2_finite_queues/20261207-203434_9b2d58f-dirty",
     "e3b": "results/e3b_backup_5min/20261207-153404_2defe91",
     "e4": "results/e4_channels_dams/20261207-153526_e3ba146",
     "e5": "results/e5_sizing/20261207-153228_3e3ed07",
@@ -78,7 +78,17 @@ def e0() -> dict:
         "reps": int(t["n_rep"].iloc[0]),
         "jobs": int(c["theory_vs_sim"]["jobs_per_replication"]), "muF": c["theory_vs_sim"]["mu_send"],
         "run": Path(RUNS["e0"]).name,
+        "conv": e0_convergence(),
     }
+
+
+def e0_convergence() -> list[dict]:
+    """30 vs 50 replications at the same run length, on the theory-vs-simulation table (issue #22)."""
+    cv = pd.read_csv(run("e0") / "convergence.csv")
+    cv = cv[(cv["table"] == "theory_vs_sim") & (cv["run"] == Path(RUNS["e0"]).name)]
+    return [{"reps": int(x.n_rep), "tags": int(x.tags_per_rep), "total": int(x.total_tags), "n": int(x.n_points),
+             "meanErr": r(x.mean_rel_error), "maxErr": r(x.max_rel_error), "ci": r(x.mean_ci_halfwidth),
+             "inCi": r(x.share_theory_in_ci)} for x in cv.itertuples()]
 
 
 # ---------------------------------------------------------------- E1 Waterfall, infinite queues

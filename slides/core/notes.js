@@ -15,8 +15,8 @@ window.NOTES = {
   // ~1:30
   validation: [
     "Avant de s'appuyer sur la simulation, on la confronte à la théorie, qui reste la référence. À gauche, la file la plus simple, la M/M/1 : en trait, la formule du temps de séjour moyen, 1 sur mu moins lambda. Elle explose quand rho approche 1 : c'est pour ça qu'on s'arrête à 0,9.",
-    "Les points, c'est la simulation, avec leur intervalle de confiance : ils tombent sur la courbe, à moins de 0,2 % près. À droite, le même exercice pour les quatre modèles du cours, à quatre charges stables : l'écart relatif maximal par case. Tout est sous 0,4 %, sauf le tandem à 0,9 : 1,3 %.",
-    "Et même ce 1,3 % reste dans l'intervalle de confiance : près de la saturation, le temps de séjour a une longue traîne et la moyenne converge lentement. 36 valeurs théoriques sur 36 sont dans l'intervalle. On peut donc faire confiance au simulateur là où il n'y a plus de formule : files limitées, backup, deux populations.",
+    "Les points, c'est la simulation, avec leur intervalle de confiance : ils tombent sur la courbe, à moins de 0,7 % près. À droite, le même exercice pour les quatre modèles du cours, à quatre charges stables : l'écart relatif maximal par case. Tout est sous 1 % ; les cases les plus hautes sont à 0,9, près de la saturation, et le taux de refus de la M/M/1/k à 0,1, un événement rare.",
+    "Ces écarts restent tous dans l'intervalle de confiance : 36 valeurs théoriques sur 36. Sous le tableau, la convergence : à longueur de run égale, passer de 30 à 50 répétitions resserre l'intervalle d'un quart environ, racine de 30 sur 50, et l'écart moyen passe de 0,35 à 0,20 %. Ce qui fait la précision, c'est le nombre total de tags simulés, pas seulement le nombre de répétitions. On peut donc faire confiance au simulateur là où il n'y a plus de formule : files limitées, backup, deux populations.",
   ],
   // ~1:15
   q1: [
