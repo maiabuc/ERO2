@@ -1,6 +1,6 @@
 # Status: what is done, what is doable, what needs more information
 
-Last updated 2026-11-17. Sources: the Moodle page of the course (`course/sujet.md`), the
+Last updated 2026-12-07. Sources: the Moodle page of the course (`course/sujet.md`), the
 evaluation grid, the slides of the first lecture and the course notebook. The TD sheets,
 the videos, the second lecture and the TP have not been seen yet.
 
@@ -29,9 +29,10 @@ the videos, the second lecture and the TP have not been seen yet.
 | E2 Waterfall, finite queues (Waterfall 2) | `experiments/e2_finite_queues.py` | Done |
 | E3 Backup, systematic or random (Waterfall 3) | `experiments/e3_backup.py` | Done, under our reading of "back-up" |
 | E4 Two populations, dam, alternatives (Channels and dams) | `experiments/e4_channels_dams.py` | Done, under our reading of the dam |
+| E3b Backup against the 5-min target: 13 configurations × 5 scenarios, Cohen's d vs no backup (issue #14) | `experiments/e3b_backup_5min.py` | Done (2026-12-07); recommendation in `ITERATIONS.md` §9 |
 | Hypotheses and metric ranking | `MODEL.md` | Draft |
 | Questionnaire and interview guide | `SURVEY.md` | Draft, not sent |
-| Iteration log | `ITERATIONS.md` | Eight iterations recorded |
+| Iteration log | `ITERATIONS.md` | Nine iterations recorded |
 | Q1 queue sizes over time, Q2 ks × kf grid at fixed K, Q3.1 backup on a Q2 scenario, M/M/1/k check | E1-D, E2-D, E3-C, E0 | Done (2026-11-17) |
 | Report outline | `REPORT_OUTLINE.md` | Outline only |
 | Course notebook repaired | `course/simuler-une-file-dattente.ipynb` | Opens in Jupyter |

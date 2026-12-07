@@ -27,8 +27,9 @@ beside it (`meets_p95_delivered`).
 
 Each configuration is compared to "no backup" of the same scenario with Cohen's d on the
 per-replication metrics (docs/GOAL.md): worth it if one client criterion improves with
-d >= 0.5 and a 95 % CI excluding 0, without the hard criterion (`qos5_exec`) getting worse
-by the same standard.
+d >= 0.5 and a 95 % CI excluding 0 **and** an absolute gain of at least 2 percentage points
+(shares) or 0.5 min (times), without the hard criterion (`qos5_exec`) getting worse by the
+same standard. The verdict with d alone is kept beside it (`worth_it_d`).
 """
 from __future__ import annotations
 
@@ -104,56 +105,105 @@ def _run(task: tuple) -> dict:
     return {**point, "seed": seed, **summarize(res, warmup), **return_metrics(res, warmup)}
 
 
-def cohen_d(x, y, higher_is_better: bool = True, level: float = 0.95) -> dict[str, float]:
-    """Cohen's d of x against y (pooled SD), oriented so that d > 0 means x is better.
+# smallest gain that matters in practice (coordination note, 2026-12-07): with 50 long
+# replications d is huge even for tiny gains, so d alone accepts almost everything
+MIN_GAIN = {"qos5_exec": 0.02, "qos1_exec": 0.02, "p_unavailable_exec": 0.02,
+            "p_send_refused_exec": 0.02, "sojourn_p95": 0.5}  # shares: 2 points; times: 0.5 min
 
-    CI from the large-sample normal approximation of the SE of d (Hedges & Olkin).
-    Also returns the absolute gain (mean of x - y, oriented the same way) with a paired
-    Student CI, since replication r of x and y share seed r.
+
+def cohen_d(a, b, paired: bool = False, level: float = 0.95) -> tuple[float, float, float]:
+    """Cohen's d of a against b (mean(a) - mean(b) over the pooled SD), with its CI.
+
+    Same signature as `qsim.metrics.cohen_d` of PR #17, so it can be swapped once merged.
+    `paired` is accepted for that reason; d always uses the pooled SD (the classic d, not
+    d_z). CI from the large-sample normal approximation of the SE of d (Hedges & Olkin);
+    PR #17 uses a bootstrap, which gives close intervals at n = 50.
     """
-    x, y = np.asarray(x, float), np.asarray(y, float)
-    sign = 1.0 if higher_is_better else -1.0
-    n1, n2 = len(x), len(y)
-    sp = np.sqrt(((n1 - 1) * x.var(ddof=1) + (n2 - 1) * y.var(ddof=1)) / (n1 + n2 - 2))
-    diff = sign * (x.mean() - y.mean())
-    d = diff / sp if sp > 0 else (0.0 if diff == 0 else np.sign(diff) * np.inf)
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    n1, n2 = len(a), len(b)
+    sp = np.sqrt(((n1 - 1) * a.var(ddof=1) + (n2 - 1) * b.var(ddof=1)) / (n1 + n2 - 2))
+    diff = a.mean() - b.mean()
+    if sp == 0:
+        d = 0.0 if diff == 0 else float(np.sign(diff) * np.inf)
+        return d, d, d
+    d = float(diff / sp)
+    se = np.sqrt((n1 + n2) / (n1 * n2) + d**2 / (2 * (n1 + n2)))
     z = stats.norm.ppf(0.5 + level / 2)
-    se = np.sqrt((n1 + n2) / (n1 * n2) + d**2 / (2 * (n1 + n2))) if np.isfinite(d) else 0.0
-    paired = sign * (x - y) if n1 == n2 else None
-    half = (stats.t.ppf(0.5 + level / 2, n1 - 1) * paired.std(ddof=1) / np.sqrt(n1)) if paired is not None else np.nan
-    return {"d": d, "d_lo": d - z * se, "d_hi": d + z * se, "gain": diff, "gain_ci": half}
+    return d, d - z * se, d + z * se
+
+
+def paired_gain(a, b, level: float = 0.95) -> tuple[float, float]:
+    """Mean of a - b over paired replications (same seed) and its Student CI half-width."""
+    diff = np.asarray(a, float) - np.asarray(b, float)
+    return float(diff.mean()), float(stats.t.ppf(0.5 + level / 2, len(diff) - 1) * diff.std(ddof=1) / np.sqrt(len(diff)))
 
 
 def compare(reps: pd.DataFrame) -> pd.DataFrame:
-    """Every backup configuration against no backup, scenario by scenario."""
+    """Every backup configuration against no backup, scenario by scenario.
+
+    d and the gain are oriented so that a positive value means "better for the student".
+    `better_d` / `worse_d`: |d| >= 0.5 with a CI excluding 0 (docs/GOAL.md).
+    `better` / `worse`: the same, and an absolute gain of at least MIN_GAIN.
+    """
     rows = []
     for scen, g in reps.groupby("scenario", sort=False):
         base = g[g["backup_p"] == 0.0].sort_values("seed")
         for cfg, c in g[g["backup_p"] > 0].groupby("config", sort=False):
             c = c.sort_values("seed")
             for metric, sense in CRITERIA.items():
-                r = cohen_d(c[metric], base[metric], higher_is_better=sense > 0)
+                x, y = sense * c[metric].to_numpy(), sense * base[metric].to_numpy()
+                d, lo, hi = cohen_d(x, y, paired=True)
+                gain, gain_ci = paired_gain(x, y)
                 rows.append({"scenario": scen, "config": cfg, "backup_p": c["backup_p"].iloc[0],
                              "retry_mean": c["retry_mean"].iloc[0], "metric": metric,
-                             "base": base[metric].mean(), "value": c[metric].mean(), **r})
+                             "base": base[metric].mean(), "value": c[metric].mean(),
+                             "d": d, "d_lo": lo, "d_hi": hi, "gain": gain, "gain_ci": gain_ci,
+                             "min_gain": MIN_GAIN[metric]})
     out = pd.DataFrame(rows)
-    out["better"] = (out["d"] >= COHEN_D_MIN) & (out["d_lo"] > 0)
-    out["worse"] = (out["d"] <= -COHEN_D_MIN) & (out["d_hi"] < 0)
+    out["better_d"] = (out["d"] >= COHEN_D_MIN) & (out["d_lo"] > 0)
+    out["worse_d"] = (out["d"] <= -COHEN_D_MIN) & (out["d_hi"] < 0)
+    out["better"] = out["better_d"] & (out["gain"] >= out["min_gain"])
+    out["worse"] = out["worse_d"] & (-out["gain"] >= out["min_gain"])
     return out
 
 
 def verdict(summary: pd.DataFrame, comp: pd.DataFrame) -> pd.DataFrame:
-    """One line per configuration: constraint met, criteria improved, worth it."""
+    """One line per configuration: constraint met, criteria improved, worth it.
+
+    `worth_it`: one criterion `better` (d rule + minimum gain), the hard criterion not
+    `worse`, steady state. `worth_it_d`: the same with the d rule alone.
+    """
     out = summary.copy()
     out["meets_sla"] = out["qos5_exec"] >= QOS_MIN_SHARE
     out["meets_p95_delivered"] = out["sojourn_p95"] <= SLA_MAX_MIN
-    better = comp[comp["better"]].groupby(["scenario", "config"])["metric"].agg(", ".join).rename("improves")
-    hard_worse = comp[(comp["metric"] == HARD) & comp["worse"]].set_index(["scenario", "config"])["worse"].rename("hard_worse")
-    out = out.join(better, on=["scenario", "config"]).join(hard_worse, on=["scenario", "config"])
-    out["improves"] = out["improves"].fillna("")
-    out["hard_worse"] = out["hard_worse"].astype("boolean").fillna(False).astype(bool)
-    out["worth_it"] = (out["backup_p"] > 0) & (out["improves"] != "") & ~out["hard_worse"] & ~out["unstable"]
+    key = ["scenario", "config"]
+    hard = comp[comp["metric"] == HARD].set_index(key)
+    for suffix in ("", "_d"):
+        imp = comp[comp[f"better{suffix}"]].groupby(key)["metric"].agg(", ".join).rename(f"improves{suffix}")
+        out = out.join(imp, on=key).join(hard[f"worse{suffix}"].rename(f"hard_worse{suffix}"), on=key)
+        out[f"improves{suffix}"] = out[f"improves{suffix}"].fillna("")
+        out[f"hard_worse{suffix}"] = out[f"hard_worse{suffix}"].astype("boolean").fillna(False).astype(bool)
+        out[f"worth_it{suffix}"] = ((out["backup_p"] > 0) & (out[f"improves{suffix}"] != "")
+                                    & ~out[f"hard_worse{suffix}"] & ~out["unstable"])
     return out
+
+
+KEYS = ["scenario", "lam", "rho_send", "config", "backup_p", "retry_mean"]
+
+
+def analyse(run_dir: Path) -> pd.DataFrame:
+    """Summary and comparison tables from the raw replications of a run."""
+    reps = pd.read_csv(run_dir / "replications.csv")
+    order = {c["config"]: i for i, c in enumerate(configs())}
+    summary = ci_summary(reps, KEYS)
+    summary["unstable"] = flag_unstable(summary)
+    comp = compare(reps)
+    summary = verdict(summary, comp)
+    summary = summary.sort_values(["scenario", "config"], key=lambda col: col.map(order) if col.name == "config"
+                                  else col.map({lab: i for i, (lab, _, _) in enumerate(SCENARIOS)}))
+    save_table(run_dir, "summary", summary)
+    save_table(run_dir, "comparison", comp)
+    return summary
 
 
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
@@ -170,20 +220,14 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     with ProcessPoolExecutor(workers) as pool:
         reps = pd.DataFrame(pool.map(_run, tasks, chunksize=max(1, len(tasks) // (workers * 8))))
 
-    keys = ["scenario", "lam", "rho_send", "config", "backup_p", "retry_mean"]
-    summary = ci_summary(reps, keys)
-    summary["unstable"] = flag_unstable(summary)
-    comp = compare(reps)
-    summary = verdict(summary, comp)
-
     save_config(run_dir, experiment=NAME, base=BASE, scenarios=SCENARIOS, backup_p=BACKUP_P, retry_mean=RETRY_MEAN,
-                n_rep=n_rep, jobs=jobs, seed0=SEED0, quick=quick, sla_min=SLA_MAX_MIN, cohen_d_min=COHEN_D_MIN)
+                n_rep=n_rep, jobs=jobs, seed0=SEED0, quick=quick, sla_min=SLA_MAX_MIN, cohen_d_min=COHEN_D_MIN,
+                min_gain=MIN_GAIN)
     save_table(run_dir, "replications", reps)
-    save_table(run_dir, "summary", summary)
-    save_table(run_dir, "comparison", comp)
+    summary = analyse(run_dir)
 
     cols = ["scenario", "config", "n_send_refused", "n_recovered", "n_unavailable", "sojourn_mean", "sojourn_var",
-            "sojourn_p95", "qos5_exec", "qos1_exec", "p_refused", "meets_sla", "meets_p95_delivered", "worth_it", "unstable"]
+            "sojourn_p95", "qos5_exec", "qos1_exec", "p_refused", "meets_sla", "meets_p95_delivered", "worth_it", "worth_it_d", "unstable"]
     with pd.option_context("display.width", 250, "display.max_columns", 30):
         print(summary[cols].round(4).to_string(index=False))
     return run_dir

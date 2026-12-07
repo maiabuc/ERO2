@@ -1,0 +1,59 @@
+{
+  "created_utc": "2026-12-07T16:30:41+00:00",
+  "git_revision": "2defe91-dirty",
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e3b_backup_5min",
+  "base": {
+    "K": 4,
+    "mu_exec": 1.0,
+    "ks": null,
+    "kf": 5,
+    "mu_backup": 20.0
+  },
+  "scenarios": [
+    [
+      "Q2, send load 0.8",
+      3.2,
+      0.8
+    ],
+    [
+      "Q2, send load 0.95",
+      3.2,
+      0.95
+    ],
+    [
+      "\u03bb = 2.4, send load 0.8",
+      2.4,
+      0.8
+    ],
+    [
+      "\u03bb = 2.4, send load 0.7",
+      2.4,
+      0.7
+    ],
+    [
+      "\u03bb = 2.4, send load 0.6",
+      2.4,
+      0.6
+    ]
+  ],
+  "backup_p": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "retry_mean": [
+    0.25,
+    1.0,
+    4.0
+  ],
+  "n_rep": 50,
+  "jobs": 150000,
+  "seed0": 20000,
+  "quick": false,
+  "sla_min": 5.0,
+  "cohen_d_min": 0.5
+}

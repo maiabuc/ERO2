@@ -28,7 +28,7 @@ Requires [uv](https://docs.astral.sh/uv/). From the project folder:
 
 ```sh
 uv sync                                   # create the environment
-uv run pytest                             # 23 checks, about 15 s
+uv run pytest                             # 25 checks, about 15 s
 uv run python -m experiments.run all --quick   # smoke test of every experiment, under a minute
 uv run python -m experiments.run all           # full benchmark, 50 replications per point
 uv run python -m experiments.run e4 --plot-only  # redraw the figures of the latest run
@@ -46,6 +46,7 @@ run is stamped with the commit it was produced from.
 | E1 | Waterfall with infinite queues: behaviour against load, size of the two queues over time (`fig_queues`) | Waterfall 1 |
 | E2 | Finite queues: refused tags and blank pages; part D crosses ks and kf at fixed K (`fig_buffers`) | Waterfall 2 |
 | E3 | Backup of the results, systematic or random; part C reruns E2 scenarios with and without backup (`fig_backup_q2`) | Waterfall 3 |
+| E3b | Which backup rule (none, random p, systematic; re-send delay) keeps the return time p95 ≤ 5 min? Cohen's d against no backup (`fig_backup_5min`, `summary.csv`, `comparison.csv`) | Waterfall 3 |
 | E4 | Two populations, the dam on ING, and alternative systems | Channels and dams |
 
 ## Using the simulator directly
