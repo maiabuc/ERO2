@@ -1,8 +1,8 @@
 # Iteration log
 
 One entry per iteration: the question, what was run, what the metrics said, what we decided.
-Numbers come from the runs listed in each entry (30 replications of about 150,000 tags per
-point, 95% confidence intervals; see `MODEL.md` for the hypotheses and the units).
+Numbers come from the runs listed in each entry (entries 1 to 8: 30 replications of about 150,000 tags per
+point; from entry 9: 50 replications, see `MODEL.md` H10, 95% confidence intervals; see `MODEL.md` for the hypotheses and the units).
 Everything below uses placeholder parameters: read the behaviours, not the absolute values.
 
 ## 0. Which simulator?
@@ -242,3 +242,53 @@ recovered, or never delivered. About 135,000 finished corrections per replicatio
 **Decision.** Report three numbers, not one: blank pages seen, recovered, lost. The backup
 protects the result, not the student's first experience, and the cost grows sharply as
 the send server approaches saturation.
+
+## 9. Theory vs simulation v2: stable loads only, theory as the reference (E0, E1, E2)
+
+Runs: `results/e0_validation/20261207-153743_15195a7` (table `table_theory_vs_sim.csv`,
+every replication in `replications_theory_vs_sim.csv`), `results/e1_waterfall/20261207-155259_15195a7`,
+`results/e2_finite_queues/20261207-155931_15195a7`. Issue #12, coaching 1 feedback, ADR-001.
+
+**Question.** With 50 replications and only stable configurations, how far is the
+simulation from the formulas, model by model and load by load?
+
+**What we did.**
+
+- 50 replications per point for E0, E1 and E2 (`N_REP`). To stay near 30 min of compute on
+  2 cores, sweeps now use 25,000 tags per replication (was 150,000): 1.25 M tags per point
+  instead of 4.5 M, so confidence intervals are about 1.9 times wider than in entries 1 to 8.
+- Every configuration records `rho_s = λ / (K·μ_s)`, `rho_f = λ / μ_f` and `stable`
+  (both below 1). Unstable rows get no formula.
+- New summary table: M/M/1, M/M/1/k (k = 3), M/M/K and M/M/K → M/M/1 (K = 4, μ_f = 10) at
+  ρ = 0.1, 0.4, 0.7, 0.9, 100,000 tags per replication, independent seeds. Metrics with a
+  formula: mean occupancy L, mean sojourn W, refusal rate π_k (PASTA, M/M/1/k only).
+  Relative error per replication and per point; the replication closest to the formula is
+  flagged `best`.
+
+**Result.**
+
+- The formula is inside the 95 % interval at 36 of the 36 rows of the table.
+- Largest |relative error| of the mean (over the metrics of a point), in %:
+
+  | Model | ρ = 0.1 | 0.4 | 0.7 | 0.9 |
+  |---|---|---|---|---|
+  | M/M/1 | 0.09 | 0.15 | 0.07 | 0.08 |
+  | M/M/1/k (k = 3) | 0.26 | 0.35 | 0.08 | 0.05 |
+  | M/M/K (K = 4) | 0.13 | 0.03 | 0.24 | 0.16 |
+  | M/M/K → M/M/1 | 0.07 | 0.03 | 0.13 | 1.33 |
+
+- The only error above 0.4 % is the tandem at ρ = 0.9 (occupancy 11.10 simulated against
+  11.25, −1.3 %; sojourn −1.2 %), and it is still inside the interval (± 0.17): near
+  saturation the sojourn time has a long tail, so the mean converges slowly. Not a bias.
+- Older comparisons rerun with 50 replications: E0 formula inside the interval in 93.4 % of
+  273 comparisons (95 % expected); E1-A Jackson formula at 27 of 28 points; E2-A refusal
+  formula at 28 of 31 points with enough events, the three misses within 1.33 half-widths.
+  E1-B: the predicted stability (ρ_f ≥ 1 from K = 12) matches the observed growth of the backlog.
+- k = 3 was chosen for M/M/1/k so that the refusal rate stays estimable at ρ = 0.1
+  (π_3 = 9 × 10⁻⁴); with k = 5 it would be 9 × 10⁻⁶, below what these runs can measure.
+
+**Decision.** The simulator reproduces the four models of the course within 0.4 % on every
+stable point except the tandem at ρ = 0.9 (1.3 %, inside the interval): it can be used as
+the reference for the rest. Finite-capacity checks at ρ ≥ 1 (M/M/c/K in E0, refusals in
+E2-A) are kept: a finite queue has a steady state at any load. They are labelled
+`stable = False` and stay outside the ADR-001 scope.

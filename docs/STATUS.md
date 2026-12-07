@@ -1,6 +1,6 @@
 # Status: what is done, what is doable, what needs more information
 
-Last updated 2026-11-17. Sources: the Moodle page of the course (`course/sujet.md`), the
+Last updated 2026-12-07. Sources: the Moodle page of the course (`course/sujet.md`), the
 evaluation grid, the slides of the first lecture and the course notebook. The TD sheets,
 the videos, the second lecture and the TP have not been seen yet.
 
@@ -31,8 +31,9 @@ the videos, the second lecture and the TP have not been seen yet.
 | E4 Two populations, dam, alternatives (Channels and dams) | `experiments/e4_channels_dams.py` | Done, under our reading of the dam |
 | Hypotheses and metric ranking | `MODEL.md` | Draft |
 | Questionnaire and interview guide | `SURVEY.md` | Draft, not sent |
-| Iteration log | `ITERATIONS.md` | Eight iterations recorded |
+| Iteration log | `ITERATIONS.md` | Nine iterations recorded |
 | Q1 queue sizes over time, Q2 ks × kf grid at fixed K, Q3.1 backup on a Q2 scenario, M/M/1/k check | E1-D, E2-D, E3-C, E0 | Done (2026-11-17) |
+| Theory vs simulation v2: 50 replications, stability per configuration, relative error and best replication (issue #12) | E0 `table_theory_vs_sim.csv`, E1, E2 | Done (2026-12-07), entry 9 of `ITERATIONS.md` |
 | Report outline | `REPORT_OUTLINE.md` | Outline only |
 | Course notebook repaired | `course/simuler-une-file-dattente.ipynb` | Opens in Jupyter |
 
@@ -44,6 +45,7 @@ the videos, the second lecture and the TP have not been seen yet.
 | Arrivals that react to the system: re-tag after a refusal, rush before a deadline, limit of tags per student | The engine already re-injects jobs (backup); real behaviour will come from the survey, but the mechanism can be built and explored first |
 | Dam variants: refuse ING tags instead of holding them, other open/closed ratios | Already parameters (`gate_mode`, `open_ratio`); only the runs are missing |
 | Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. Varying K is now in scope (ADR-001) |
+| Rerun E3 and E4 with 50 replications (ADR-001) | Same code path; E0-E2 took about 40 min on 2 cores at 25,000 tags per replication |
 | Report: sections 3 to 9 of the outline | The material is in `MODEL.md`, `ITERATIONS.md` and `results/` |
 | Demonstration notebook for the defence | Everything is importable from `qsim` |
 
