@@ -28,7 +28,7 @@ Requires [uv](https://docs.astral.sh/uv/). From the project folder:
 
 ```sh
 uv sync                                   # create the environment
-uv run pytest                             # 28 checks, about 15 s
+uv run pytest                             # 32 checks, about 15 s
 uv run python -m experiments.run all --quick   # smoke test of every experiment, under a minute
 uv run python -m experiments.run all           # full benchmark, 50 replications per point
 uv run python -m experiments.run e0 e1 e2      # E0-E2 only: about 40 min on 2 cores
