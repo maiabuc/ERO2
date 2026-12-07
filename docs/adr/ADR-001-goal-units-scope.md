@@ -9,7 +9,7 @@
 4. Theory/simulation comparisons only on stable configurations (ρ_s < 1, ρ_f < 1).
 5. Sizing by varying K moves from *Won't have* to *Must have* (coach request). K = 4 stays
    the reference for every other comparison.
-6. "Worth it" rule: Cohen's d ≥ 0.5 with CI excluding 0, plus absolute gain, on a client criterion.
+6. "Worth it" rule: Cohen's d ≥ 0.5 with CI excluding 0, plus absolute gain, on a client criterion. Minimum gain set in [ADR-002](ADR-002-decision-rule.md).
 
 ## Consequences
 - Older runs (30 replications, E4 from October) are kept but superseded by v2 runs.

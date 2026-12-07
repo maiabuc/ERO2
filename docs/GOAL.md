@@ -12,7 +12,7 @@ A change (buffer size, number of servers K, backup rule, queue organisation) is 
 on per-replication metrics (50 replications, paired seeds when possible):
 - it improves at least one client criterion below, without breaking the hard one;
 - the effect size **Cohen's d ≥ 0.5** (medium) and its 95 % CI excludes 0;
-- the absolute gain is reported (minutes, percentage points), not only d.
+- the absolute gain is at least 2 percentage points or 0.5 min (ADR-002), reported next to d.
 
 ## 3. Client criteria (first-year students), in order
 | # | Criterion | Metric | Threshold |

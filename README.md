@@ -1,6 +1,6 @@
 # ERO2 — the moulinette as a queueing system
 
-**Goal and client criteria:** [`docs/GOAL.md`](docs/GOAL.md). Decisions: [`docs/adr/`](docs/adr/).
+**Results and choices:** [`docs/RESULTS.md`](docs/RESULTS.md). Goal and client criteria: [`docs/GOAL.md`](docs/GOAL.md). Decisions: [`docs/adr/`](docs/adr/).
 
 Simulation study for the SAE "Recherche Opérationnelle 2" (EPITA): model the automatic
 correction infrastructure as a queueing system, measure how it behaves, and recommend how
