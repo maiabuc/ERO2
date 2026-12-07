@@ -9,9 +9,14 @@ C. (annex) heavy demand, more and more test servers: what happens to the failure
 D. both buffers at once, K = 4 fixed: ks x kf grid in two load cases (test servers near
    saturation, send server near saturation). Refused tags over tags submitted, blank
    pages over finished corrections: which buffer to change for which problem.
+
+Every summary records rho_s = lam / (K mu_exec), rho_f = lam / mu_send and `stable`
+(both below 1, ADR-001). Here every queue that matters is finite, so the system has a
+steady state at any load and the M/M/K/(K+ks) formula of part A still holds at rho >= 1:
+those rows are kept as an overload check, outside the ADR-001 scope (stable = False).
 """
 from __future__ import annotations
-from experiments.protocol import n_rep_for
+from experiments.protocol import jobs_for, n_rep_for
 
 from pathlib import Path
 
@@ -43,7 +48,7 @@ def _blank_poisson(lam: float, servers: int, ks: int | None, mu_send: float, kf:
 
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     n_rep = n_rep_for(quick, n_rep)
-    jobs = 20_000 if quick else 150_000
+    jobs = jobs_for(quick)
     run_dir = new_run_dir(NAME, quick)
     horizon = lambda p: jobs / p["lam"]
 
@@ -56,6 +61,7 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     refusals = ci_summary(reps_a, ["ks", "rho_exec", "lam"])
     refusals["theory_p_refused"] = [theory.mmck(r.lam, MU_EXEC, K, int(r.ks))["p_block"] for r in refusals.itertuples()]
     refusals["expected_refusals"] = refusals["theory_p_refused"] * refusals["n_jobs"]  # per replication
+    refusals = refusals.assign(**theory.stability(refusals["lam"], MU_EXEC, K, 10.0))
 
     lam = 0.8 * K
     grid = [
@@ -70,11 +76,13 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
         _blank_poisson(r.lam, K, None if r.first_queue == "infinite" else 0, r.mu_send, int(r.kf))
         for r in blank.itertuples()
     ]
+    blank = blank.assign(**theory.stability(blank["lam"], MU_EXEC, K, blank["mu_send"]))
 
     grid = [{"K": k} for k in (2, 4, 6, 8, 10, 12, 14, 16)]
     reps_c = sweep("waterfall", {"mu_exec": MU_EXEC, **SHIFT}, grid, n_rep, lambda p: jobs / SHIFT["lam"])
     shift = ci_summary(reps_c, ["K"])
     shift["theory_p_refused"] = [theory.mmck(SHIFT["lam"], MU_EXEC, int(k), SHIFT["ks"])["p_block"] for k in shift["K"]]
+    shift = shift.assign(lam=SHIFT["lam"], **theory.stability(SHIFT["lam"], MU_EXEC, shift["K"], SHIFT["mu_send"]))
 
     # common seeds across the grid: every (ks, kf) faces the same arrivals
     grid = [
@@ -85,6 +93,7 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     ]
     reps_d = sweep("waterfall", {"K": K, "mu_exec": MU_EXEC}, grid, n_rep, horizon, seed0=30_000)
     buffers = ci_summary(reps_d, ["case", "lam", "mu_send", "rho_exec", "rho_send", "ks", "kf"])
+    buffers = buffers.assign(**theory.stability(buffers["lam"], MU_EXEC, K, buffers["mu_send"]))
 
     save_config(run_dir, experiment=NAME, K=K, mu_exec=MU_EXEC, shift=SHIFT, n_rep=n_rep, jobs_per_replication=jobs, quick=quick,
                 buffers=BUFFERS, grid_cases={c: p for c, p, _ in GRID_CASES}, grid_seed0=30_000)

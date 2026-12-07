@@ -143,3 +143,37 @@ def flag_unstable(summary: pd.DataFrame, tolerance: float = 0.01) -> pd.Series:
     the run and their averages only describe that particular horizon.
     """
     return summary["n_sys_growth"] > tolerance * summary["arrival_rate"]
+
+
+def compare_to_theory(long: pd.DataFrame, by: list[str], level: float = 0.95) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Theory as the reference: relative error of every replication and of every point.
+
+    `long` has one row per (point, metric, replication) with the columns of `by`, `metric`,
+    `seed`, `sim`, `theory` and `stable`. Unstable points get no theory (NaN), hence no error.
+    Returns the replications with `rel_error` and `best` (the replication closest to the
+    formula, one per point and metric), and the table with one row per point and metric:
+    theory, sim_mean, sim_ci (Student half-width), rel_error of the mean, n_rep, stable and
+    best_rep_seed.
+    """
+    reps = long.copy()
+    reps.loc[~reps["stable"].astype(bool), "theory"] = np.nan
+    reps["rel_error"] = (reps["sim"] - reps["theory"]) / reps["theory"]
+    keys = [*by, "metric"]
+    dist = reps["rel_error"].abs().fillna(np.inf)
+    best_idx = dist.groupby([reps[k] for k in keys], dropna=False, sort=False).idxmin()
+    reps["best"] = False
+    reps.loc[best_idx.to_numpy(), "best"] = True
+    reps.loc[reps["theory"].isna(), "best"] = False
+
+    groups = reps.groupby(keys, dropna=False, sort=False)
+    table = groups.agg(
+        theory=("theory", "first"), sim_mean=("sim", "mean"), sim_std=("sim", "std"),
+        n_rep=("sim", "count"), stable=("stable", "all"),
+    ).reset_index()
+    t = stats.t.ppf(0.5 + level / 2.0, (table["n_rep"] - 1).clip(lower=1))
+    table["sim_ci"] = t * table.pop("sim_std") / np.sqrt(table["n_rep"])
+    table["rel_error"] = (table["sim_mean"] - table["theory"]) / table["theory"]
+    best = reps.loc[reps["best"], [*keys, "seed"]].rename(columns={"seed": "best_rep_seed"})
+    table = table.merge(best, on=keys, how="left")  # pandas matches NaN keys (k of an infinite queue)
+    table["best_rep_seed"] = table["best_rep_seed"].astype("Int64")
+    return reps, table

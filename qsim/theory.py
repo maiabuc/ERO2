@@ -11,6 +11,21 @@ import math
 INF = math.inf
 
 
+def stability(lam, mu_exec: float, servers=1, mu_send: float | None = None) -> dict:
+    """Load of each stage and whether every stage is below 1 (ADR-001).
+
+    rho_s = lam / (servers mu_exec), rho_f = lam / mu_send (NaN without a send stage).
+    Works on scalars and on pandas Series alike. With infinite queues `stable` is the
+    existence of a steady state; a finite queue always has one, so for M/M/c/K `stable`
+    only records the ADR-001 scope (formula comparisons are reported for rho < 1).
+    """
+    rho_s = lam / (servers * mu_exec)
+    if mu_send is None:
+        return {"rho_s": rho_s, "rho_f": rho_s * math.nan, "stable": rho_s < 1.0}
+    rho_f = lam / mu_send
+    return {"rho_s": rho_s, "rho_f": rho_f, "stable": (rho_s < 1.0) & (rho_f < 1.0)}
+
+
 def mm1(lam: float, mu: float) -> dict[str, float]:
     return mmc(lam, mu, 1)
 

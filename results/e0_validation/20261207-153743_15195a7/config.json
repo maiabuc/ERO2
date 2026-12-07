@@ -1,0 +1,24 @@
+{
+  "created_utc": "2026-12-07T15:52:58+00:00",
+  "git_revision": "15195a7",
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e0_validation",
+  "n_rep": 50,
+  "jobs_per_replication": 25000,
+  "quick": false,
+  "theory_vs_sim": {
+    "loads": [
+      0.1,
+      0.4,
+      0.7,
+      0.9
+    ],
+    "K": 4,
+    "k": 3,
+    "mu_send": 10.0,
+    "jobs_per_replication": 100000,
+    "seed0": 40000
+  }
+}

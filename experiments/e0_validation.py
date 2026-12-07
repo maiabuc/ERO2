@@ -6,9 +6,19 @@ results on M/M/c, M/M/c/K and a two-class single-server queue (FIFO and priority
 M/M/1/k is the finite queue of the TD: k is the capacity of the system (in service
 included), so k = 1 + waiting places. Its comparison is also saved as a standalone table,
 `table_mm1k.csv`.
+
+Theory vs simulation (issue #12, ADR-001): M/M/1, M/M/1/k, M/M/K and the tandem
+M/M/K -> M/M/1 (K = 4) at the stable loads 0.1, 0.4, 0.7, 0.9, theory as the reference.
+One row per model, load and metric in `table_theory_vs_sim.csv`; every replication, with
+its relative error and the one closest to the formula flagged `best`, in
+`replications_theory_vs_sim.csv`.
+
+Every comparison records the stage loads and `stable` (rho_s < 1 and rho_f < 1). The
+M/M/c/K and M/M/1/k rows at rho >= 1 are kept: a finite queue has a steady state at any
+load, so its formula still holds; they are outside the ADR-001 scope and labelled so.
 """
 from __future__ import annotations
-from experiments.protocol import n_rep_for
+from experiments.protocol import JOBS_THEORY, jobs_for, n_rep_for
 
 from pathlib import Path
 
@@ -17,18 +27,51 @@ import numpy as np
 import pandas as pd
 
 from qsim import theory
-from qsim.bench import ci_summary, new_run_dir, save_config, save_table, sweep
+from qsim.bench import ci_summary, compare_to_theory, new_run_dir, save_config, save_table, sweep
 
 from . import style
 
 NAME = "e0_validation"
+LOADS = (0.1, 0.4, 0.7, 0.9)  # stable loads compared with the formulas (issue #12)
+K_REF, K_CAP, MU_SEND = 4, 3, 10.0  # reference servers, M/M/1/k capacity, send rate of the tandem
+# model -> (scenario, base parameters, servers, capacity k, send rate, formula)
+MODELS = {
+    "M/M/1": ("single", {"mu": 1.0, "c": 1}, 1, None, None, lambda lam: theory.mm1(lam, 1.0)),
+    "M/M/1/k": ("single", {"mu": 1.0, "c": 1, "buffer": K_CAP - 1}, 1, K_CAP, None, lambda lam: theory.mmck(lam, 1.0, 1, K_CAP - 1)),
+    "M/M/K": ("single", {"mu": 1.0, "c": K_REF}, K_REF, None, None, lambda lam: theory.mmc(lam, 1.0, K_REF)),
+    "M/M/K -> M/M/1": ("waterfall", {"K": K_REF, "mu_exec": 1.0, "mu_send": MU_SEND}, K_REF, None, MU_SEND,
+                       lambda lam: theory.tandem(lam, 1.0, K_REF, MU_SEND)),
+}
+# metric in the table -> (column of qsim.metrics.summarize, key of the formula)
+METRICS = {"mean_occupancy": ("L_sys", "L"), "mean_sojourn": ("sojourn_mean", "W"), "refusal_rate": ("p_refused", "p_block")}
+
+
+def theory_vs_sim(n_rep: int, jobs: int, seed0: int = 40_000) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Every model of MODELS at every load of LOADS, independent seeds per point."""
+    rows = []
+    for i, (model, (scenario, base, servers, cap, mu_send, formula)) in enumerate(MODELS.items()):
+        grid = [{"rho": rho, "lam": rho * servers} for rho in LOADS]
+        r = sweep(scenario, base, grid, n_rep, horizon=lambda p: jobs / p["lam"], independent_seeds=True, seed0=seed0 + 1_000 * i)
+        for (rho, lam), g in r.groupby(["rho", "lam"], sort=False):
+            stab = theory.stability(lam, 1.0, servers, mu_send)
+            th = formula(lam)
+            for metric, (column, key) in METRICS.items():
+                if key not in th:
+                    continue  # no formula for this metric (no refusal with an infinite queue)
+                rows.append(pd.DataFrame({
+                    "model": model, "K": servers, "k": cap, "rho": rho, "metric": metric, "seed": g["seed"].to_numpy(),
+                    "sim": g[column].to_numpy(), "theory": th[key], "stable": bool(stab["stable"]),
+                }))
+    return compare_to_theory(pd.concat(rows, ignore_index=True), ["model", "K", "k", "rho"])
 
 
 def _compare(rows, case, point, row, metric, theory_value):
     sim, ci = row[metric], row[f"{metric}_ci"]
+    stab = theory.stability(point["rho"], 1.0)  # rho is already the load per server here
     rows.append(
         {
-            "case": case, **point, "metric": metric, "sim": sim, "ci95": ci, "theory": theory_value,
+            "case": case, **point, "rho_s": stab["rho_s"], "stable": bool(stab["stable"]),
+            "metric": metric, "sim": sim, "ci95": ci, "theory": theory_value,
             "rel_err": (sim - theory_value) / theory_value, "theory_in_ci": abs(sim - theory_value) <= ci,
         }
     )
@@ -36,7 +79,7 @@ def _compare(rows, case, point, row, metric, theory_value):
 
 def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     n_rep = n_rep_for(quick, n_rep)
-    jobs = 20_000 if quick else 150_000  # jobs per replication
+    jobs = jobs_for(quick)  # jobs per replication
     run_dir = new_run_dir(NAME, quick)
     comparisons: list[dict] = []
     reps: list[pd.DataFrame] = []
@@ -101,8 +144,16 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
         for cls in ("ING", "PREPA"):
             _compare(comparisons, "M/G/1 2 classes", point, row, f"{cls}_wait_exec_mean", wq[cls])
 
+    jobs_theory = jobs_for(quick, JOBS_THEORY)
+    tvs_reps, tvs = theory_vs_sim(n_rep, jobs_theory)
+
     comp = pd.DataFrame(comparisons)
-    save_config(run_dir, experiment=NAME, n_rep=n_rep, jobs_per_replication=jobs, quick=quick)
+    save_config(run_dir, experiment=NAME, n_rep=n_rep, jobs_per_replication=jobs, quick=quick,
+                theory_vs_sim={"loads": LOADS, "K": K_REF, "k": K_CAP, "mu_send": MU_SEND,
+                               "jobs_per_replication": jobs_theory, "seed0": 40_000})
+    save_table(run_dir, "table_theory_vs_sim", tvs[[
+        "model", "K", "k", "rho", "metric", "theory", "sim_mean", "sim_ci", "rel_error", "n_rep", "stable", "best_rep_seed"]])
+    save_table(run_dir, "replications_theory_vs_sim", tvs_reps)
     save_table(run_dir, "replications", pd.concat(reps, ignore_index=True))
     save_table(run_dir, "summary_mmc", mmc)
     save_table(run_dir, "summary_mmck", mmck)
@@ -130,6 +181,10 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     seen = table[table["estimable"]]
     print(f"[{NAME}] M/M/1/k refusal share, theory inside the 95% CI at {seen['theory_in_ci'].sum()} of {len(seen)} estimable points ({len(table) - len(seen)} too rare)")
     print(f"[{NAME}] largest relative gap: {100 * worst['rel_err']:.2f}% ({worst['case']}, {worst['metric']}, rho={worst['rho']})")
+    tvs["inside"] = (tvs["sim_mean"] - tvs["theory"]).abs() <= tvs["sim_ci"]
+    print(f"[{NAME}] theory vs simulation: formula inside the 95% CI at {tvs['inside'].sum()} of {len(tvs)} rows; "
+          f"largest |relative error| of the mean, in %, per model and load:")
+    print((100 * tvs.assign(err=tvs["rel_error"].abs()).pivot_table(index="model", columns="rho", values="err", aggfunc="max")).round(3).to_string())
     return run_dir
 
 
