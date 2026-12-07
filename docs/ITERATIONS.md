@@ -292,3 +292,59 @@ stable point except the tandem at ρ = 0.9 (1.3 %, inside the interval): it can 
 the reference for the rest. Finite-capacity checks at ρ ≥ 1 (M/M/c/K in E0, refusals in
 E2-A) are kept: a finite queue has a steady state at any load. They are labelled
 `stable = False` and stay outside the ADR-001 scope.
+
+## 10. How many test servers? Sizing K (E5)
+
+Run: `results/e5_sizing/20261207-153228_3e3ed07` — figure `fig_sizing.png`, tables
+`summary_sizing.csv`, `effects_sizing.csv` (K vs K + 1), `decision_sizing.csv`
+
+**Question.** K = 4 was announced, not justified (coaching 1, ADR-001). Which K, and is one
+more server worth its cost?
+
+**Setting.** Bounded Waterfall, K = 2 to 8, μ_exec = 1, μ_send = 10, 50 replications of
+150,000 tags, same seeds for every K of a load (paired comparisons). Times in minutes.
+
+- **Reference load λ = 3.2** (ρ_exec = 0.8 at the reference K = 4, as in E2 part D and the
+  README example); sensitivity at λ = 2.56 and 3.84 (± 20 %).
+- **Buffers ks = 10, kf = 10**, retained from E2 part D: ks = 10 is the largest tested
+  execution queue that keeps the p95 under 5 min when the test servers are near
+  saturation (4.80 min; 6.67 with ks = 20), and kf = 10 brings blank pages under 0.01 % in
+  that case. E2 did not state a retained pair; this choice is ours.
+- **Cost** = K × unit cost per test server (default 1; the send server is common to every
+  K). Parameter `cost_per_server` of `experiments.e5_sizing.simulate`.
+
+**Decision rule.** (1) K_min = smallest K whose p95 (upper CI bound) ≤ 5 min and QoS (lower
+CI bound) ≥ 95 %. (2) From K_min, add a server while, on at least one client criterion
+(in the order of `GOAL.md`), d ≥ 0.5 with CI excluding 0 **and** the gain is at least
+2 percentage points or 30 s per unit of cost. The threshold is an assumption: with
+150,000 tags per replication d exceeds 10 for a 1.6-point gain, so d alone accepts
+everything.
+
+**Result (reference load).**
+
+| K | QoS ≤ 5 min | p95 (min) | median (min) | ≤ 1 min | refused | test-server use |
+|---|---|---|---|---|---|---|
+| 2 | 46.5 % | 8.87 | 5.17 | 0.7 % | 37.7 % | 99.8 % |
+| 3 | 88.8 % | 5.92 | 2.77 | 12.2 % | 11.1 % | 94.9 % |
+| 4 | 97.9 % | 4.13 | 1.39 | 35.9 % | 1.34 % | 79.0 % |
+| 5 | 99.0 % | 3.41 | 1.01 | 49.6 % | 0.12 % | 63.9 % |
+| 6 | 99.2 % | 3.22 | 0.90 | 54.6 % | 0.01 % | 53.3 % |
+| 7 | 99.2 % | 3.17 | 0.87 | 56.2 % | 0 | 45.7 % |
+| 8 | 99.2 % | 3.16 | 0.86 | 56.7 % | 0 | 40.0 % |
+
+- Blank pages are about 0 at every K (send load 0.32, kf = 10): criterion 2 never decides.
+- Every K is stable (bounded queues); K = 2 and 3 meet the stability of the bounded model
+  by refusing 38 % and 11 % of the tags, and still miss the 5-min p95.
+- K_min = 4 (p95 4.13 min, QoS 97.9 %). 4 → 5: p95 −0.72 min (d 31.6, CI 28.1–37.3) and
+  +13.7 points under 1 min. 5 → 6: +5.0 points under 1 min (d 23.3). 6 → 7: +1.6 points
+  under 1 min (d 10.9, CI 9.3–13.6): significant but below 2 points, not worth it.
+- The p95 floors at about 3.1 min: that is the p95 of one exponential run (ln 20 ≈ 3.0)
+  plus sending. Past K = 6 servers buy almost nothing; only the run time itself would.
+- Sensitivity: K_min = 4 at all three loads (at +20 %, p95 4.74 min and 5.8 % refused).
+  Recommended K = 6 at −20 % and at the reference, 7 at +20 %.
+
+**Decision.** K = 4 is the cheapest K meeting the hard criterion, with little margin at
++20 % load. Recommend **K = 6** at the reference load (+2 servers: p95 3.22 min, 99.2 % QoS,
+54.6 % under 1 min, 0.01 % refused), K = 7 if the load is expected 20 % higher. The step
+from K_min to the recommendation rests on the 2-point / 30 s threshold: with a 1-point
+threshold the rule goes one server further; raise the unit cost and it stops earlier.

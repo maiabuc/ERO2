@@ -7,6 +7,9 @@ import pandas as pd
 from .engine import SimResult
 
 OUTCOMES = ("served", "refused", "blank", "gated", "in_system")
+# delivery deadlines (time units = minutes, ADR-001) reported as `sojourn_le_<x>`:
+# share of delivered results whose sojourn is <= x. Same values as experiments/protocol.py.
+DEADLINES = (1.0, 5.0)
 
 
 def _clipped_time(start: np.ndarray, end: np.ndarray, t0: float, t1: float) -> float:
@@ -78,6 +81,8 @@ def _job_metrics(df: pd.DataFrame, stations: list[str], span: float, prefix: str
     else:
         for k in ("sojourn_mean", "sojourn_var", "sojourn_p50", "sojourn_p95", "sojourn_p99", "slowdown_mean"):
             out[f"{prefix}{k}"] = np.nan
+    for x in DEADLINES:
+        out[f"{prefix}sojourn_le_{x:g}"] = float((sojourn <= x).mean()) if len(sojourn) else np.nan
 
     for s in stations:
         wait = (df[f"{s}_t_arval_srv"] - df[f"{s}_t_arval_queue"]).dropna()
@@ -91,6 +96,8 @@ def summarize(res: SimResult, warmup: float = 0.0) -> dict[str, float]:
     window. Rates named `p_<outcome>` are over all tags submitted (`n_jobs`); rates ending
     in `_exec` are over finished corrections (`n_executed`). Sojourn times cover delivered
     results only, recovered ones included (their retry delays count). Time-based metrics (utilisation, number in system) are time averages over it.
+    `sojourn_le_<x>` is the share of delivered results with sojourn <= x (see DEADLINES):
+    `sojourn_le_5` is the QoS of docs/GOAL.md, `sojourn_le_1` the "under 1 min" criterion.
     Per-class variants are prefixed with the class name when there are several classes.
     """
     d = res.tops
@@ -172,3 +179,39 @@ def staff_tops(res: SimResult, station: str) -> pd.DataFrame:
     tops["blocked"] = tops["t_arval_srv"].isna()
     tops["waited"] = tops["t_waiting"] > 0
     return tops
+
+
+def cohen_d(
+    a, b, paired: bool = False, level: float = 0.95, n_boot: int = 2000, seed: int = 0
+) -> tuple[float, float, float]:
+    """Cohen's d of `b` against `a`, with a percentile bootstrap confidence interval.
+
+    d = (mean(b) - mean(a)) / s, with s the pooled standard deviation of the two samples
+    (one value per replication). Positive d means b is larger. The scale is the same paired
+    or not; `paired=True` (same seeds, a[i] and b[i] from replication i) only changes the
+    bootstrap, which then resamples replications as pairs and so keeps their correlation.
+    Returns (d, low, high). If both samples are constant, d is 0 when the means are equal
+    and +-inf otherwise. Used by the "is a change worth it" rule (docs/GOAL.md:
+    d >= 0.5 and the CI excludes 0, with the absolute gain reported beside it).
+    """
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    if paired and len(a) != len(b):
+        raise ValueError("paired samples must have the same length")
+
+    def d_of(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        # x, y: (n_samples, n) -> one d per row
+        nx, ny = x.shape[1], y.shape[1]
+        pooled = ((nx - 1) * x.var(axis=1, ddof=1) + (ny - 1) * y.var(axis=1, ddof=1)) / (nx + ny - 2)
+        diff = y.mean(axis=1) - x.mean(axis=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            d = diff / np.sqrt(pooled)  # +-inf or nan where both samples are constant
+        return np.where(pooled > 0, d, np.where(diff == 0, 0.0, d))
+
+    d = float(d_of(a[None, :], b[None, :])[0])
+    rng = np.random.default_rng(seed)
+    ia = rng.integers(0, len(a), size=(n_boot, len(a)))
+    ib = ia if paired else rng.integers(0, len(b), size=(n_boot, len(b)))
+    boot = d_of(a[ia], b[ib])
+    tail = 100 * (1 - level) / 2
+    low, high = np.percentile(boot, [tail, 100 - tail])
+    return d, float(low), float(high)

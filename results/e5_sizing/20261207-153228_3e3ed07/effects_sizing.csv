@@ -1,0 +1,109 @@
+case,lam,K,K_next,extra_cost,criterion,label,gain,gain_unit,d,d_low,d_high,significant,material,worth_it
+low (-20%),2.56,2,3,1,sojourn_p95,p95 sojourn (min),3.42377,min,82.9571,72.8968,99.4593,True,True,True
+low (-20%),2.56,2,3,1,qos,QoS: share delivered <= 5 min,0.372411,share,96.1547,81.9375,121.372,True,True,True
+low (-20%),2.56,2,3,1,p_blank_exec,blank pages / completed corrections,-0,share,-0,-0,-0,False,False,False
+low (-20%),2.56,2,3,1,p_refused,refused tags / submitted,0.204295,share,94.2809,80.9364,116.228,True,True,True
+low (-20%),2.56,2,3,1,sojourn_le_1,share delivered <= 1 min,0.242022,share,93.9184,84.0321,109.41,True,True,True
+low (-20%),2.56,2,3,1,sojourn_p50,median sojourn (min),2.80247,min,120.84,104.962,147.821,True,True,True
+low (-20%),2.56,3,4,1,sojourn_p95,p95 sojourn (min),1.46605,min,47.0985,41.1159,56.3532,True,True,True
+low (-20%),2.56,3,4,1,qos,QoS: share delivered <= 5 min,0.0392158,share,32.1455,27.4688,39.7685,True,True,True
+low (-20%),2.56,3,4,1,p_blank_exec,blank pages / completed corrections,-4.44332e-07,share,-0.27038,-0.443877,-0,False,False,False
+low (-20%),2.56,3,4,1,p_refused,refused tags / submitted,0.0240252,share,27.3191,22.7459,35.468,True,True,True
+low (-20%),2.56,3,4,1,sojourn_le_1,share delivered <= 1 min,0.200202,share,68.5649,61.2317,79.5094,True,True,True
+low (-20%),2.56,3,4,1,sojourn_p50,median sojourn (min),0.731992,min,58.1296,50.8312,70.1245,True,True,True
+low (-20%),2.56,4,5,1,sojourn_p95,p95 sojourn (min),0.330396,min,17.4238,15.0157,21.7782,True,False,False
+low (-20%),2.56,4,5,1,qos,QoS: share delivered <= 5 min,0.00351202,share,11.1039,9.39495,13.7698,True,False,False
+low (-20%),2.56,4,5,1,p_blank_exec,blank pages / completed corrections,2.95712e-07,share,0.16396,-0.285774,0.412837,False,False,False
+low (-20%),2.56,4,5,1,p_refused,refused tags / submitted,0.00132138,share,10.2439,8.51807,12.7665,True,False,False
+low (-20%),2.56,4,5,1,sojourn_le_1,share delivered <= 1 min,0.0708906,share,32.8716,28.8932,39.3948,True,True,True
+low (-20%),2.56,4,5,1,sojourn_p50,median sojourn (min),0.160479,min,32.4112,28.627,38.2502,True,False,False
+low (-20%),2.56,5,6,1,sojourn_p95,p95 sojourn (min),0.070389,min,5.44018,4.60765,6.95583,True,False,False
+low (-20%),2.56,5,6,1,qos,QoS: share delivered <= 5 min,0.000568663,share,2.77157,2.33391,3.51249,True,False,False
+low (-20%),2.56,5,6,1,p_blank_exec,blank pages / completed corrections,1.4862e-07,share,0.2,-0,0.353704,False,False,False
+low (-20%),2.56,5,6,1,p_refused,refused tags / submitted,7.80892e-05,share,2.54786,2.10694,3.29008,True,False,False
+low (-20%),2.56,5,6,1,sojourn_le_1,share delivered <= 1 min,0.0207597,share,12.8016,10.8046,16.0611,True,True,True
+low (-20%),2.56,5,6,1,sojourn_p50,median sojourn (min),0.044027,min,13.036,11.1133,16.2712,True,False,False
+low (-20%),2.56,6,7,1,sojourn_p95,p95 sojourn (min),0.0157643,min,1.325,1.12065,1.69714,True,False,False
+low (-20%),2.56,6,7,1,qos,QoS: share delivered <= 5 min,0.000127795,share,0.63864,0.511905,0.855739,True,False,False
+low (-20%),2.56,6,7,1,p_blank_exec,blank pages / completed corrections,-1.48129e-07,share,-0.2,-0.353704,-0,False,False,False
+low (-20%),2.56,6,7,1,p_refused,refused tags / submitted,6.07194e-06,share,0.746809,0.531856,1.01013,True,False,False
+low (-20%),2.56,6,7,1,sojourn_le_1,share delivered <= 1 min,0.00591312,share,4.64598,3.92629,5.86032,True,False,False
+low (-20%),2.56,6,7,1,sojourn_p50,median sojourn (min),0.0126373,min,4.26639,3.64117,5.30011,True,False,False
+low (-20%),2.56,7,8,1,sojourn_p95,p95 sojourn (min),0.00402229,min,0.335178,0.274023,0.44538,False,False,False
+low (-20%),2.56,7,8,1,qos,QoS: share delivered <= 5 min,2.68258e-05,share,0.134743,0.101575,0.185599,False,False,False
+low (-20%),2.56,7,8,1,p_blank_exec,blank pages / completed corrections,1.48129e-07,share,0.2,-0,0.353704,False,False,False
+low (-20%),2.56,7,8,1,p_refused,refused tags / submitted,7.40627e-07,share,0.305323,-0,0.486763,False,False,False
+low (-20%),2.56,7,8,1,sojourn_le_1,share delivered <= 1 min,0.00149653,share,1.27418,1.05837,1.63964,True,False,False
+low (-20%),2.56,7,8,1,sojourn_p50,median sojourn (min),0.00342821,min,1.21835,1.0292,1.52527,True,False,False
+reference,3.2,2,3,1,sojourn_p95,p95 sojourn (min),2.94924,min,71.7141,62.6262,86.8808,True,True,True
+reference,3.2,2,3,1,qos,QoS: share delivered <= 5 min,0.422948,share,110.068,94.7169,136.65,True,True,True
+reference,3.2,2,3,1,p_blank_exec,blank pages / completed corrections,-1.66888e-07,share,-0.2,-0.353704,-0,False,False,False
+reference,3.2,2,3,1,p_refused,refused tags / submitted,0.265602,share,104.907,89.822,130.031,True,True,True
+reference,3.2,2,3,1,sojourn_le_1,share delivered <= 1 min,0.114907,share,51.0483,44.3368,62.1971,True,True,True
+reference,3.2,2,3,1,sojourn_p50,median sojourn (min),2.40007,min,106.987,93.4903,129.953,True,True,True
+reference,3.2,3,4,1,sojourn_p95,p95 sojourn (min),1.78799,min,60.6932,53.5364,72.4239,True,True,True
+reference,3.2,3,4,1,qos,QoS: share delivered <= 5 min,0.0907472,share,52.4896,45.6754,63.9157,True,True,True
+reference,3.2,3,4,1,p_blank_exec,blank pages / completed corrections,-4.35068e-07,share,-0.258972,-0.564862,0.132335,False,False,False
+reference,3.2,3,4,1,p_refused,refused tags / submitted,0.0974843,share,53.0059,44.5854,66.286,True,True,True
+reference,3.2,3,4,1,sojourn_le_1,share delivered <= 1 min,0.236664,share,71.8888,65.3237,82.8474,True,True,True
+reference,3.2,3,4,1,sojourn_p50,median sojourn (min),1.37311,min,76.7005,68.5049,90.2051,True,True,True
+reference,3.2,4,5,1,sojourn_p95,p95 sojourn (min),0.722358,min,31.558,28.0914,37.25,True,True,True
+reference,3.2,4,5,1,qos,QoS: share delivered <= 5 min,0.0111457,share,21.3949,18.2679,27.0821,True,False,False
+reference,3.2,4,5,1,p_blank_exec,blank pages / completed corrections,-1.03125e-06,share,-0.339887,-0.673406,0.0602352,False,False,False
+reference,3.2,4,5,1,p_refused,refused tags / submitted,0.0122557,share,18.5383,16.1648,22.4028,True,False,False
+reference,3.2,4,5,1,sojourn_le_1,share delivered <= 1 min,0.137005,share,45.29,40.0028,53.6364,True,True,True
+reference,3.2,4,5,1,sojourn_p50,median sojourn (min),0.385118,min,38.373,33.5983,46.1565,True,False,False
+reference,3.2,5,6,1,sojourn_p95,p95 sojourn (min),0.188789,min,12.1453,10.5443,14.8994,True,False,False
+reference,3.2,5,6,1,qos,QoS: share delivered <= 5 min,0.00173571,share,7.01573,6.06161,8.65432,True,False,False
+reference,3.2,5,6,1,p_blank_exec,blank pages / completed corrections,2.99477e-07,share,0.0816292,-0.303382,0.488382,False,False,False
+reference,3.2,5,6,1,p_refused,refused tags / submitted,0.00108539,share,7.8643,6.43674,10.324,True,False,False
+reference,3.2,5,6,1,sojourn_le_1,share delivered <= 1 min,0.0497534,share,23.293,20.1063,28.6332,True,True,True
+reference,3.2,5,6,1,sojourn_p50,median sojourn (min),0.1084,min,22.7872,19.6441,27.8727,True,False,False
+reference,3.2,6,7,1,sojourn_p95,p95 sojourn (min),0.0484448,min,3.924,3.34755,4.91058,True,False,False
+reference,3.2,6,7,1,qos,QoS: share delivered <= 5 min,0.00042635,share,2.02638,1.73965,2.48592,True,False,False
+reference,3.2,6,7,1,p_blank_exec,blank pages / completed corrections,-2.95248e-07,share,-0.0805848,-0.365447,0.195714,False,False,False
+reference,3.2,6,7,1,p_refused,refused tags / submitted,9.5999e-05,share,2.58976,2.18486,3.14733,True,False,False
+reference,3.2,6,7,1,sojourn_le_1,share delivered <= 1 min,0.0161208,share,10.9008,9.345,13.5796,True,False,False
+reference,3.2,6,7,1,sojourn_p50,median sojourn (min),0.0344327,min,10.8691,9.19634,13.8165,True,False,False
+reference,3.2,7,8,1,sojourn_p95,p95 sojourn (min),0.013005,min,1.09364,0.916976,1.41034,True,False,False
+reference,3.2,7,8,1,qos,QoS: share delivered <= 5 min,0.000100789,share,0.480942,0.373293,0.631483,False,False,False
+reference,3.2,7,8,1,p_blank_exec,blank pages / completed corrections,1.49047e-07,share,0.0419393,-0.195984,0.260829,False,False,False
+reference,3.2,7,8,1,p_refused,refused tags / submitted,1.05186e-05,share,0.881686,0.674651,1.17919,True,False,False
+reference,3.2,7,8,1,sojourn_le_1,share delivered <= 1 min,0.00493854,share,4.14585,3.56462,5.09223,True,False,False
+reference,3.2,7,8,1,sojourn_p50,median sojourn (min),0.0106716,min,3.7602,3.14361,4.81541,True,False,False
+high (+20%),3.84,2,3,1,sojourn_p95,p95 sojourn (min),2.67133,min,61.6156,53.5158,75.6968,True,True,True
+high (+20%),3.84,2,3,1,qos,QoS: share delivered <= 5 min,0.419781,share,95.1543,82.8885,116.137,True,True,True
+high (+20%),3.84,2,3,1,p_blank_exec,blank pages / completed corrections,-5.75901e-07,share,-0.353702,-0.564859,-0,False,False,False
+high (+20%),3.84,2,3,1,p_refused,refused tags / submitted,0.250743,share,93.7587,82.1809,113.114,True,True,True
+high (+20%),3.84,2,3,1,sojourn_le_1,share delivered <= 1 min,0.0433294,share,37.5202,30.911,49.9229,True,True,True
+high (+20%),3.84,2,3,1,sojourn_p50,median sojourn (min),2.0167,min,88.1428,76.128,108.171,True,True,True
+high (+20%),3.84,3,4,1,sojourn_p95,p95 sojourn (min),1.64331,min,52.7884,46.109,63.713,True,True,True
+high (+20%),3.84,3,4,1,qos,QoS: share delivered <= 5 min,0.12934,share,56.2865,49.2134,68.6896,True,True,True
+high (+20%),3.84,3,4,1,p_blank_exec,blank pages / completed corrections,-4.45514e-06,share,-0.70329,-0.955424,-0.485397,False,False,False
+high (+20%),3.84,3,4,1,p_refused,refused tags / submitted,0.170789,share,68.172,58.4953,83.9281,True,True,True
+high (+20%),3.84,3,4,1,sojourn_le_1,share delivered <= 1 min,0.176232,share,63.9488,56.4242,77.2334,True,True,True
+high (+20%),3.84,3,4,1,sojourn_p50,median sojourn (min),1.44246,min,76.265,67.3264,91.284,True,True,True
+high (+20%),3.84,4,5,1,sojourn_p95,p95 sojourn (min),1.01277,min,37.4065,31.9845,46.5699,True,True,True
+high (+20%),3.84,4,5,1,qos,QoS: share delivered <= 5 min,0.0247207,share,27.1035,23.1806,33.5817,True,True,True
+high (+20%),3.84,4,5,1,p_blank_exec,blank pages / completed corrections,-8.85459e-06,share,-0.694794,-1.00976,-0.368077,False,False,False
+high (+20%),3.84,4,5,1,p_refused,refused tags / submitted,0.0497123,share,33.0826,28.0908,41.0226,True,True,True
+high (+20%),3.84,4,5,1,sojourn_le_1,share delivered <= 1 min,0.190189,share,53.0611,47.0932,63.281,True,True,True
+high (+20%),3.84,4,5,1,sojourn_p50,median sojourn (min),0.729056,min,48.7954,42.4864,59.5274,True,True,True
+high (+20%),3.84,5,6,1,sojourn_p95,p95 sojourn (min),0.386955,min,19.0939,16.5805,23.0537,True,False,False
+high (+20%),3.84,5,6,1,qos,QoS: share delivered <= 5 min,0.00460794,share,13.4908,11.7121,16.4693,True,False,False
+high (+20%),3.84,5,6,1,p_blank_exec,blank pages / completed corrections,3.87826e-07,share,0.0243469,-0.367246,0.425035,False,False,False
+high (+20%),3.84,5,6,1,p_refused,refused tags / submitted,0.00725275,share,15.197,13.0004,18.8386,True,False,False
+high (+20%),3.84,5,6,1,sojourn_le_1,share delivered <= 1 min,0.0948082,share,31.4839,27.8562,37.7504,True,True,True
+high (+20%),3.84,5,6,1,sojourn_p50,median sojourn (min),0.23212,min,29.5124,26.0685,35.2988,True,False,False
+high (+20%),3.84,6,7,1,sojourn_p95,p95 sojourn (min),0.119237,min,8.56202,7.48176,10.4421,True,False,False
+high (+20%),3.84,6,7,1,qos,QoS: share delivered <= 5 min,0.0010505,share,4.68441,4.11295,5.58095,True,False,False
+high (+20%),3.84,6,7,1,p_blank_exec,blank pages / completed corrections,-3.69139e-06,share,-0.235436,-0.630939,0.114955,False,False,False
+high (+20%),3.84,6,7,1,p_refused,refused tags / submitted,0.000904792,share,7.92977,6.75731,9.78486,True,False,False
+high (+20%),3.84,6,7,1,sojourn_le_1,share delivered <= 1 min,0.0358924,share,17.5312,15.1448,21.2867,True,True,True
+high (+20%),3.84,6,7,1,sojourn_p50,median sojourn (min),0.0771706,min,17.3719,14.9425,21.224,True,False,False
+high (+20%),3.84,7,8,1,sojourn_p95,p95 sojourn (min),0.0345281,min,2.94032,2.48237,3.6821,True,False,False
+high (+20%),3.84,7,8,1,qos,QoS: share delivered <= 5 min,0.000298238,share,1.37023,1.17906,1.67504,True,False,False
+high (+20%),3.84,7,8,1,p_blank_exec,blank pages / completed corrections,5.78149e-06,share,0.408708,0.116491,0.726124,False,False,False
+high (+20%),3.84,7,8,1,p_refused,refused tags / submitted,0.000113626,share,2.49638,2.12065,3.05487,True,False,False
+high (+20%),3.84,7,8,1,sojourn_le_1,share delivered <= 1 min,0.0126174,share,7.73194,6.54831,9.72388,True,False,False
+high (+20%),3.84,7,8,1,sojourn_p50,median sojourn (min),0.026725,min,8.1036,6.76517,10.3673,True,False,False

@@ -13,7 +13,7 @@ Where things stand, what is blocked and why: [`docs/STATUS.md`](docs/STATUS.md).
 | Path | Content |
 |---|---|
 | `qsim/` | The simulator: event-driven engine, scenarios, metrics, exact formulas, benchmark harness |
-| `experiments/` | One script per experiment (E0 to E4); each simulates, saves tables, draws figures |
+| `experiments/` | One script per experiment (E0 to E5); each simulates, saves tables, draws figures |
 | `results/` | Raw results, one folder per run: `config.json`, `replications.csv`, `summary_*.csv`, figures |
 | `tests/` | Checks of the engine and of the formulas |
 | `docs/` | Status, model hypotheses and metrics, iteration log, survey, report outline |
@@ -48,6 +48,7 @@ run is stamped with the commit it was produced from.
 | E2 | Finite queues: refused tags and blank pages; part D crosses ks and kf at fixed K (`fig_buffers`) | Waterfall 2 |
 | E3 | Backup of the results, systematic or random; part C reruns E2 scenarios with and without backup (`fig_backup_q2`) | Waterfall 3 |
 | E4 | Two populations, the dam on ING, and alternative systems | Channels and dams |
+| E5 | Sizing K: bounded Waterfall, K = 2..8, client criteria against cost, Cohen's d for K vs K + 1, λ ± 20 % (`summary_sizing.csv`, `fig_sizing`) | Waterfall, sizing (ADR-001) |
 
 ## Theory vs simulation (`table_theory_vs_sim.csv`)
 
@@ -78,6 +79,9 @@ result = simulate(waterfall(lam=3.2, K=4, ks=10, kf=5), horizon=20_000, seed=0)
 result.tops                             # one row per tag: arrival, service start, departure per stage
 summarize(result, warmup=2_000)         # sojourn time, refusal and blank-page shares, loads...
 ```
+
+`qsim.metrics.cohen_d(a, b, paired=True)` gives Cohen's d of two per-replication samples with a
+bootstrap 95 % CI (the "worth it" rule of `docs/GOAL.md`).
 
 `qsim.metrics.staff_tops(result, "exec")` returns one stage with the column names of the
 course notebook (`t_arval_queue`, `t_arval_srv`, `t_depart_sys`...).

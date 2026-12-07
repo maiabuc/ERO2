@@ -1,0 +1,4 @@
+case,lam,K_min,K_recommended,why_more,sojourn_p95,qos,p_blank_exec,p_refused,sojourn_le_1,sojourn_p50,cost,util_exec,util_send
+low (-20%),2.56,4,6,K4->5: sojourn_le_1 gain 0.0709 (d 32.87); K5->6: sojourn_le_1 gain 0.0208 (d 12.80),3.16069,0.992054,0,6.81257e-06,0.566944,0.854499,6,0.426799,0.256035
+reference,3.2,4,6,K4->5: sojourn_p95 gain 0.722 (d 31.56); K5->6: sojourn_le_1 gain 0.0498 (d 23.29),3.22075,0.991556,1.33373e-06,0.000108294,0.545591,0.901018,6,0.533441,0.320011
+high (+20%),3.84,4,7,K4->5: sojourn_p95 gain 1.01 (d 37.41); K5->6: sojourn_le_1 gain 0.0948 (d 31.48); K6->7: sojourn_le_1 gain 0.0359 (d 17.53),3.22242,0.991566,1.71892e-05,0.000130815,0.542385,0.908592,7,0.54867,0.383998

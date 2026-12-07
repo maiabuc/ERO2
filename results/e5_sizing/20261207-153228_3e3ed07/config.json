@@ -1,0 +1,42 @@
+{
+  "created_utc": "2026-12-07T15:49:53+00:00",
+  "git_revision": "3e3ed07",
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e5_sizing",
+  "Ks": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "lam_ref": 3.2,
+  "lam_cases": {
+    "low (-20%)": 2.5600000000000005,
+    "reference": 3.2,
+    "high (+20%)": 3.84
+  },
+  "buffers": {
+    "ks": 10,
+    "kf": 10
+  },
+  "mu_exec": 1.0,
+  "mu_send": 10.0,
+  "cost_per_server": 1.0,
+  "min_gain": {
+    "share": 0.02,
+    "minutes": 0.5
+  },
+  "cohen_d_min": 0.5,
+  "sla_max_min": 5.0,
+  "qos_min_share": 0.95,
+  "target_min": 1.0,
+  "n_rep": 50,
+  "jobs_per_replication": 150000,
+  "seed0": 50000,
+  "quick": false
+}

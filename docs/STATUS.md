@@ -29,6 +29,8 @@ the videos, the second lecture and the TP have not been seen yet.
 | E2 Waterfall, finite queues (Waterfall 2) | `experiments/e2_finite_queues.py` | Done |
 | E3 Backup, systematic or random (Waterfall 3) | `experiments/e3_backup.py` | Done, under our reading of "back-up" |
 | E4 Two populations, dam, alternatives (Channels and dams) | `experiments/e4_channels_dams.py` | Done, under our reading of the dam |
+| E5 Sizing K: bounded Waterfall, K = 2..8, cost vs QoS, Cohen's d K vs K + 1, λ ± 20 % | `experiments/e5_sizing.py` | Done (2026-12-07): K_min = 4, recommended K = 6 (7 at +20 %) |
+| Cohen's d with bootstrap CI | `qsim/metrics.py` (`cohen_d`) | Tested; reusable by the other comparisons |
 | Hypotheses and metric ranking | `MODEL.md` | Draft |
 | Questionnaire and interview guide | `SURVEY.md` | Draft, not sent |
 | Iteration log | `ITERATIONS.md` | Nine iterations recorded |
@@ -44,7 +46,7 @@ the videos, the second lecture and the TP have not been seen yet.
 | Send the survey to first-year students and book the interviews | Only needs a form tool and a channel; it has the longest lead time |
 | Arrivals that react to the system: re-tag after a refusal, rush before a deadline, limit of tags per student | The engine already re-injects jobs (backup); real behaviour will come from the survey, but the mechanism can be built and explored first |
 | Dam variants: refuse ING tags instead of holding them, other open/closed ratios | Already parameters (`gate_mode`, `open_ratio`); only the runs are missing |
-| Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. Varying K is now in scope (ADR-001) |
+| Buffer settings at fixed K: smallest ks, kf meeting a target (e.g. under 1% of refused tags and of blank pages) | E2 part D already gives the grid; needs a target. K itself is sized in E5 (ADR-001) |
 | Rerun E3 and E4 with 50 replications (ADR-001) | Same code path; E0-E2 took about 40 min on 2 cores at 25,000 tags per replication |
 | Report: sections 3 to 9 of the outline | The material is in `MODEL.md`, `ITERATIONS.md` and `results/` |
 | Demonstration notebook for the defence | Everything is importable from `qsim` |
