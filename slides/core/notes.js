@@ -1,7 +1,8 @@
 /* Speaker notes: one entry per click (step) of each slide. The number of entries IS the
    slide's step count. Talk target: 15 min (TOTAL_TARGET in core/deck.js); the time in
    the comment above each slide is its budget (about 14 min in all, 1 min of margin). Numbers on the slides come from core/data.js
-   (slides/build_data.py); the few numbers quoted below are the same values, rounded. */
+   (slides/build_data.py); the few numbers quoted below are the same values, rounded.
+   Annexes A1-A6 (after "Merci") are shown only if the jury asks: no time budget, one click each. */
 window.NOTES = {
   // ~0:30
   title: [
@@ -74,5 +75,24 @@ window.NOTES = {
   // ~0:15
   end: [
     "Merci, on prend vos questions. Réponses préparées : 1) Pourquoi le p95 ? L'enquête : 8 sur 14 veulent supprimer les attentes très longues. 2) Pourquoi d plus un gain minimal ? Avec 50 longues répétitions, d dépasse 10 pour des gains de quelques secondes. 3) Durées non exponentielles ? Près de la saturation, le séjour vaut 0,6 à 2,2 fois la prédiction exponentielle selon la forme (E1) ; nos conclusions sont pour des runs exponentiels. 4) Pourquoi ks égal kf égal 10 ? Plus grande file d'exécution testée qui garde le p95 sous 5 min quand les tests saturent. 5) E5 et E3b n'ont pas le même scénario de référence (E5 : ks égal kf égal 10, envoi rapide ; E3b : scénario Q2, kf égal 5, envoi chargé) : décision en cours dans l'équipe, une relance commune est prévue. 6) Barrage : notre lecture est périodique, tags ING retenus ; la variante qui refuse rejette deux tiers des tags ING. 7) Combien coûtent deux serveurs ? Notre coût est en unités (K fois le coût d'un serveur) : +50 % de serveurs de test ; le prix réel dépend de l'infrastructure de l'école. 8) Pourquoi pas 7 serveurs ? +1,6 point sous une minute : réel, mais sous notre seuil de 2 points ; 7 seulement si la charge monte de 20 %. 9) Et si nos hypothèses sont fausses ? Les gains sont relatifs ; c'est pour ça que la première étape est de mesurer la vraie moulinette et de relancer les scripts.",
+  ],
+  // ---------- annexes: only if the jury asks, outside the 15 min ----------
+  'a1-method': [
+    "Notre démarche, toujours la même, en quatre étapes. Un : on nomme le modèle en notation de Kendall et on écrit ses hypothèses. Deux : on vérifie la stabilité, rho sous 1 à chaque étage, avant toute comparaison ; un cas instable n'a pas de formule et sort du périmètre. Trois : la théorie est la référence ; 50 répétitions par point, intervalle à 95 %, écart relatif ; 36 valeurs sur 36 dans l'intervalle. Quatre : on décide sur les critères de l'étudiant, avec le d de Cohen et un gain minimal. En bas, les quatre étapes sur une décision réelle : le nombre de serveurs. Le modèle M/M/K/(K+10) suivi d'une M/M/1/11 ; à 6 serveurs, charges 0,53 et 0,32, stable ; le taux de refus simulé retrouve la formule ; de 5 à 6, plus 5 points sous une minute, on garde ; de 6 à 7, plus 1,6 point, réel mais sous 2 points, on s'arrête. Pour le backup et la priorité, pas de formule : le simulateur validé décide.",
+  ],
+  'a2-steps': [
+    "Les étapes. Mi-octobre, la base du TD : le simulateur qsim et les premiers runs E0 à E4, à 30 répétitions. Mi-novembre, le plan en dix issues et les compléments : taille des files dans le temps, grille ks fois kf, backup sur un scénario de Q2, M/M/1/k du TD. Début décembre, l'enquête : 14 réponses. Le 7 décembre, les retours du coaching 1 nous ont fait recadrer, c'est l'ADR-001 : un objectif et des critères client, une minute par unité, 50 répétitions, et le dimensionnement de K dans le périmètre. On a tout relancé : E5, E3b, E4 v2, théorie contre simulation. Le d de Cohen acceptait tout, d'où l'ADR-002 et le gain minimum. Puis la relance pleine longueur d'E0 à E2, avec la convergence 30 contre 50. Le 8, le deck orienté direction.",
+  ],
+  'a3-hyp': [
+    "Nos hypothèses, H1 à H10. En gris foncé, les conventions : une unité vaut un run, soit une minute, et la méthode statistique. En jaune, les valeurs provisoires : la vitesse d'envoi et le ratio ING / PREPA ; avec les arrivées, à revoir avec l'enquête. En rouge, notre lecture du sujet, à faire confirmer : ce qu'est une file pleine, ce que fait le backup, et le barrage périodique qui retient les tags ING. En vert, la forme exponentielle des durées : on a testé d'autres formes, elle compte près de la saturation. D'où le message : nos gains sont relatifs.",
+  ],
+  'a4-findings': [
+    "Ce qu'on a appris, y compris ce qu'on n'attendait pas. Un : avec des runs longs, le d de Cohen vaut 10 en médiane : il ne suffit plus, d'où le gain minimum. Deux : la précision suit le nombre total de tags ; le run court avait un intervalle 2,4 fois plus large ; 30 contre 50 répétitions à longueur égale ne resserre que d'un quart. Trois : tenir 5 minutes est une question de capacité ; dès 70 % de charge d'envoi, aucune règle de backup n'y arrive. Quatre : près de la saturation, le backup systématique fait chuter la part livrée à temps de 79 à 50 %. Cinq : le p95 plafonne vers 3,2 minutes, la durée d'un run lui-même. Six : avec d'autres formes de durées, le séjour varie de 0,6 à 2,2 fois la formule près de la saturation. Sept : à poids égaux entre ING et PREPA, la recommandation bascule. Huit : le barrage qui refuse rejette deux tiers des tags ING.",
+  ],
+  'a5-stats': [
+    "La méthode statistique. Une répétition est une observation : 50 par point, 150 000 tags chacune, les 10 % du début écartés comme chauffe, intervalle de Student à 95 % sur les 50 moyennes. Les graines : propres à chaque point quand on compare à une formule, sinon toute la courbe se décale d'un bloc ; communes quand on compare deux configurations, pour que les deux voient les mêmes arrivées. L'effet : d de Cohen, ou d z en apparié, avec son intervalle, bootstrap ou t non centrale. La règle : d au moins 0,5, intervalle sans zéro, et un gain d'au moins 2 points ou 30 secondes. À droite, qui entre dans quelle mesure : les refus sur les tags soumis, les pages blanches sur les runs terminés, le temps de séjour sur les résultats livrés. La QoS n'a pas encore le même dénominateur partout : à unifier.",
+  ],
+  'a6-limits': [
+    "Les limites et la suite. Les paramètres sont provisoires : nos gains sont relatifs ; on mesure la vraie moulinette et on relance les mêmes scripts. Les durées exponentielles : il faut la vraie distribution des runs. Le dimensionnement et le backup n'ont pas le même scénario de référence, ni le même dénominateur de QoS : à unifier. L'équité ING / PREPA est un choix d'équipe ; la variante naturelle est une priorité gardée. La règle de décision attend sa validation. Et le comportement des étudiants, re-tag et rush avant un rendu, n'est pas modélisé.",
   ],
 };

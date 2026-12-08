@@ -1,6 +1,6 @@
 # Status: what is done, what is doable, what needs more information
 
-Last updated 2026-12-07 (E4 v2, #15 and #10). Sources: the Moodle page of the course (`course/sujet.md`), the
+Last updated 2026-12-08 (deck annexes A1–A6, #7). Sources: the Moodle page of the course (`course/sujet.md`), the
 evaluation grid, the slides of the first lecture and the course notebook. The TD sheets,
 the videos, the second lecture and the TP have not been seen yet.
 
@@ -38,7 +38,7 @@ the videos, the second lecture and the TP have not been seen yet.
 | Iteration log | `ITERATIONS.md` | Eleven iterations recorded, plus E4 v2 (§5 bis) |
 | Q1 queue sizes over time, Q2 ks × kf grid at fixed K, Q3.1 backup on a Q2 scenario, M/M/1/k check | E1-D, E2-D, E3-C, E0 | Done (2026-11-17) |
 | Theory vs simulation v2: 50 replications, stability per configuration, relative error and best replication (issue #12) | E0 `table_theory_vs_sim.csv`, E1, E2 | Done (2026-12-07), entry 9 of `ITERATIONS.md` |
-| Defence deck (web, 15 min, 13 slides), reworked for a management audience after the teacher's feedback: slides 1–4 unchanged (live model, M/M/4 → M/M/1, theory vs simulation with 30 vs 50 replications, Q1); from slide 5 each result leads with a decision and its effect for students, the technical proof (Kendall model, ρ, n = 50, 95 % CI, Cohen's d + minimum gain) underneath; new "Le besoin" and "Ce que la direction gagne" slides; recommendation and 3 next steps for management (#7) | `slides/`, data from `slides/build_data.py` | Draft for rehearsal (2026-12-08, PR `feat/7-deck-comex`) |
+| Defence deck (web, 15 min, 13 slides), reworked for a management audience after the teacher's feedback: slides 1–4 unchanged (live model, M/M/4 → M/M/1, theory vs simulation with 30 vs 50 replications, Q1); from slide 5 each result leads with a decision and its effect for students, the technical proof (Kendall model, ρ, n = 50, 95 % CI, Cohen's d + minimum gain) underneath; new "Le besoin" and "Ce que la direction gagne" slides; recommendation and 3 next steps for management (#7). After "Merci", 6 appendix slides shown only if the jury asks (A1 method in 4 steps, A2 project timeline from runs and commits, A3 hypotheses H1–H10, A4 findings, A5 statistical method, A6 limits and next steps), outside the slide count, the progress line and the 15-min talk; their numbers come from `DATA.annex` | `slides/`, data from `slides/build_data.py` | Draft for rehearsal (2026-12-08, PRs `feat/7-deck-comex`, `feat/7-deck-annexes`) |
 | Report outline | `REPORT_OUTLINE.md` | Outline only |
 | Course notebook repaired | `course/simuler-une-file-dattente.ipynb` | Opens in Jupyter |
 

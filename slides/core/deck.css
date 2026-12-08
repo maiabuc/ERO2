@@ -160,7 +160,7 @@ body {
 
 /* ---------- chrome: a single thin progress line, no text ---------- */
 .chrome { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; z-index: 10; pointer-events: none; transition: opacity .4s ease; }
-.chrome.is-hidden { opacity: 0; }
+.chrome.is-hidden, .chrome.is-annex { opacity: 0; }
 .chrome-fill { height: 100%; width: 0; background: var(--accent); opacity: .85; transition: width .6s var(--ease); }
 
 /* ---------- overlays (outside the stage, screen-sized) ---------- */

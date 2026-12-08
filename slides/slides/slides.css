@@ -220,3 +220,84 @@
   font-family: var(--font-display); font-weight: 700; font-size: 180px; line-height: 1; letter-spacing: -.015em; color: var(--accent);
 }
 #s-end .en-sub { position: absolute; left: 140px; top: 580px; font-size: var(--fs-lead); color: var(--ink-2); }
+
+/* ---------- annexes A1-A6 (after "Merci", shown only if the jury asks) ---------- */
+.slide.is-annex .slide-part span:first-child { color: var(--accent); }
+.ax-h { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.15; color: var(--ink); }
+.ax-t { font-size: 23px; line-height: 1.32; color: var(--ink-2); text-wrap: pretty; }
+.ax-t b { color: var(--ink); font-weight: 600; }
+.ax-src { font-size: 18px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.ax-table { border-collapse: collapse; font-size: 23px; line-height: 1.28; table-layout: fixed; }
+.ax-table th { text-align: left; padding: 8px 12px; font-size: 18px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); border-bottom: 3px solid var(--ink); }
+.ax-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; text-wrap: pretty; overflow-wrap: anywhere; }
+.ax-table td.k { font-family: var(--font-display); font-weight: 700; font-size: 26px; color: var(--ink); }
+.ax-table td.v { color: var(--ink-2); }
+.ax-chip { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; background: var(--soft); color: var(--ink-2); }
+.ax-chip.is-ph { background: var(--warn-soft); color: #8A5800; }
+.ax-chip.is-read { background: var(--danger-soft); color: #A01B2E; }
+.ax-chip.is-ok { background: var(--accent-soft); color: var(--accent); }
+.ax-chip.is-conv { background: var(--ink-2); color: #fff; }
+
+/* A1 method: four steps as a flow, then one worked example */
+#s-a1-method .m-step { display: grid; align-content: start; gap: 10px; box-sizing: border-box; padding: 20px 22px; border-radius: 10px; background: #fff; border: 2px solid var(--line); border-top: 8px solid var(--ink-2); }
+#s-a1-method .m-step.is-ref { border-top-color: var(--accent); }
+#s-a1-method .m-n { font-family: var(--font-display); font-size: 52px; font-weight: 700; line-height: 1; color: var(--accent); }
+#s-a1-method .m-rule { font-size: 25px; line-height: 1.3; color: var(--ink); }
+#s-a1-method .m-tool { font-size: 19px; color: var(--mute); }
+#s-a1-method .m-back { font-size: 21px; font-style: italic; color: var(--ink-2); }
+#s-a1-method .m-ex { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 40px; box-sizing: border-box; padding: 16px 22px 18px; border-radius: 8px; background: var(--accent-soft); }
+#s-a1-method .m-ex .ax-t { color: var(--ink); }
+#s-a1-method .m-ex-h { grid-column: 1 / -1; margin-bottom: 8px; font-size: 20px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+
+/* A2 timeline */
+#s-a2-steps .tl-line { stroke: var(--ink-2); stroke-width: 3; }
+#s-a2-steps .tl-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 4; }
+#s-a2-steps .tl-dot.is-ext { fill: var(--ink-2); }
+#s-a2-steps .tl-date { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1.05; color: var(--ink); }
+#s-a2-steps .tl-date small { display: block; font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+#s-a2-steps .tl-col { display: grid; align-content: start; gap: 12px; }
+#s-a2-steps .tl-card { box-sizing: border-box; padding: 12px 16px 14px; border-radius: 8px; background: #fff; border: 2px solid var(--line); border-left: 6px solid var(--ink-2); }
+#s-a2-steps .tl-card.is-acc { border-left-color: var(--accent); }
+#s-a2-steps .tl-card.is-ext { border-left-color: var(--mute); background: var(--soft); }
+#s-a2-steps .tl-card .ax-h { font-size: 25px; margin-bottom: 4px; }
+#s-a2-steps .tl-card .ax-t { font-size: 20px; }
+#s-a2-steps .tl-card .ax-src { font-size: 16px; margin-top: 6px; }
+
+/* A3 hypotheses */
+#s-a3-hyp .ax-table td { padding: 7px 12px; }
+#s-a3-hyp .ax-wrap { display: grid; gap: 28px; }
+#s-a3-hyp .ax-leg { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; font-size: 20px; color: var(--ink-2); }
+
+/* A4 findings: a grid of cards, one number each */
+#s-a4-findings .f-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 8px; box-sizing: border-box; padding: 18px 20px 16px; border-radius: 10px; background: #fff; border: 2px solid var(--line); border-top: 8px solid var(--accent); overflow: hidden; }
+#s-a4-findings .f-card.is-warn { border-top-color: var(--danger); }
+#s-a4-findings .f-n { font-family: var(--font-display); font-size: 50px; font-weight: 700; line-height: 1; color: var(--accent); white-space: nowrap; }
+#s-a4-findings .f-card.is-warn .f-n { color: var(--danger); }
+#s-a4-findings .f-h { font-family: var(--font-display); font-size: 27px; font-weight: 700; line-height: 1.12; color: var(--ink); text-wrap: balance; }
+#s-a4-findings .f-t { font-size: 20px; line-height: 1.32; color: var(--ink-2); text-wrap: pretty; }
+#s-a4-findings .f-t b { color: var(--ink); font-weight: 600; }
+#s-a4-findings .ax-src { font-size: 16px; }
+
+/* A5 statistics */
+#s-a5-stats .st-col { display: grid; align-content: start; gap: 14px; box-sizing: border-box; padding: 20px 22px; border-radius: 10px; background: #fff; border: 2px solid var(--line); border-top: 8px solid var(--ink-2); }
+#s-a5-stats .st-col.is-acc { border-top-color: var(--accent); }
+#s-a5-stats .st-col .bullets { font-size: 22px; gap: 12px; color: var(--ink-2); }
+#s-a5-stats .st-col .bullets b { color: var(--ink); }
+#s-a5-stats .st-f { font-family: var(--font-math); font-size: 30px; line-height: 1.3; color: var(--ink); text-align: center; padding: 8px 0; border-radius: 6px; background: var(--soft); }
+#s-a5-stats .st-f i { font-style: italic; }
+#s-a5-stats .st-f sub { font-size: .62em; vertical-align: -.25em; line-height: 0; font-style: normal; }
+#s-a5-stats .st-frac { display: inline-grid; vertical-align: middle; text-align: center; margin: 0 4px; }
+#s-a5-stats .st-frac > span:first-child { border-bottom: 2px solid var(--ink); padding: 0 6px 2px; }
+#s-a5-stats .st-frac > span:last-child { padding: 2px 6px 0; }
+#s-a5-stats .ax-table { font-size: 20px; }
+#s-a5-stats .ax-table th { font-size: 16px; padding: 6px 8px; }
+#s-a5-stats .ax-table td { padding: 7px 8px; }
+#s-a5-stats .ax-table td.k { font-family: var(--font-sans); font-size: 20px; font-weight: 600; }
+
+/* A6 limits */
+#s-a6-limits .ax-table { font-size: 26px; }
+#s-a6-limits .ax-table td { padding: 14px 12px; }
+#s-a6-limits .ax-table td.k { font-size: 28px; }
+#s-a6-limits .ax-table td.st { color: var(--ink-2); }
+#s-a6-limits .ax-table td.nx { color: var(--ink); }
+#s-a6-limits .ax-table td.nx b { color: var(--accent); }

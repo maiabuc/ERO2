@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+import subprocess
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
@@ -310,6 +312,64 @@ def survey() -> dict:
     return out
 
 
+# ---------------------------------------------------------------- annexes (A1-A6)
+# Commits that mark the project's steps on the timeline of annex A2 (git log of main).
+COMMITS = {
+    "import": "944ec36",   # TD base imported (simulator qsim, E0-E4) and coaching-1 deck
+    "adr001": "88408db",   # ADR-001: goal, units, 50 replications, sizing K in scope
+    "adr002": "f86c87f",   # docs/RESULTS.md and ADR-002 (d + minimum gain)
+    "rerun": "2086bd0",    # E0-E2 rerun at 50 x 150,000 tags, convergence 30 vs 50
+    "deck": "c3e1f40",     # deck reworked for a management audience
+}
+
+
+def commit_date(rev: str) -> str | None:
+    try:
+        out = subprocess.run(["git", "show", "-s", "--format=%ad", "--date=short", rev], cwd=ROOT,
+                             capture_output=True, text=True, check=True)
+        return out.stdout.strip() or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def annex() -> dict:
+    """Numbers of the appendix slides that are not already in the experiment blocks."""
+    # every stamped run folder (UTC time and git revision in its name), for the timeline
+    runs = []
+    for d in sorted((ROOT / "results").glob("*/*")):
+        m = re.match(r"(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})\d{2}_(.+)$", d.name)
+        if d.is_dir() and not d.parent.name.startswith("_") and m:
+            runs.append({"exp": d.parent.name.split("_")[0].upper(), "date": f"{m[1]}-{m[2]}-{m[3]}",
+                         "time": f"{m[4]}:{m[5]}", "rev": m[6]})
+    # Cohen's d over every comparison of E3b (ADR-002: median |d| about 10)
+    cmp_ = pd.read_csv(run("e3b") / "comparison.csv")
+    # E1-C: sojourn of each execution-time shape over the exponential formula, per load
+    sh = pd.read_csv(run("e1") / "summary_shape.csv")
+    shapes = [{"shape": x.shape, "rho": r(x.rho_exec), "ratio": r(x.sojourn_mean / x.theory_W, 3)} for x in sh.itertuples()]
+    # E4: the dam that refuses, share of ING tags refused at entry (every load)
+    sy = pd.read_csv(run("e4") / "summary_systems.csv")
+    rej = sy[sy["system"] == "dam_reject"]["ING_p_refused_entry"]
+    # E0: convergence on the M/M/1/k table, November, short 2026-12-07 run and rerun
+    cv = pd.read_csv(run("e0") / "convergence.csv")
+    mm1k = [{"run": x.run, "reps": int(x.n_rep), "tags": int(x.tags_per_rep), "total": int(x.total_tags),
+             "n": int(x.n_points), "meanErr": r(x.mean_rel_error), "maxErr": r(x.max_rel_error),
+             "ci": r(x.mean_ci_halfwidth), "inCi": r(x.share_theory_in_ci)} for x in cv[cv["table"] == "mm1k"].itertuples()]
+    import inspect
+    from experiments import protocol as pr
+    from qsim import bench, metrics
+    default = lambda f, k: inspect.signature(f).parameters[k].default
+    return {
+        "runs": runs,
+        "commits": {k: {"rev": v, "date": commit_date(v)} for k, v in COMMITS.items()},
+        "e3bMedianAbsD": r(cmp_["d"].abs().median(), 3), "e3bNComp": len(cmp_),
+        "shapes": shapes,
+        "damRejectIng": {"min": r(rej.min(), 4), "max": r(rej.max(), 4)},
+        "mm1kConv": mm1k,
+        "jobsPerRep": pr.JOBS_PER_REP, "warmup": default(bench.sweep, "warmup_frac"),
+        "nBoot": default(metrics.cohen_d, "n_boot"),
+    }
+
+
 def goal() -> dict:
     """Client goal and decision thresholds (experiments/protocol.py, docs/GOAL.md, ADR-002)."""
     from experiments import protocol as pr
@@ -322,6 +382,7 @@ def main() -> None:
     data = {
         "meta": {"unitMin": 1, "ci": 0.95, "reps": 50, "runs": RUNS}, "goal": goal(),
         "e0": e0(), "e1": e1(), "e2": e2(), "e5": e5(), "e3b": e3b(), "e4": e4(), "survey": survey(),
+        "annex": annex(),
     }
     # extra theory points for the summary table (formula from qsim.theory, parameters of the runs)
     e5c = cfg("e5")
