@@ -16,9 +16,13 @@ its relative error and the one closest to the formula flagged `best`, in
 Every comparison records the stage loads and `stable` (rho_s < 1 and rho_f < 1). The
 M/M/c/K and M/M/1/k rows at rho >= 1 are kept: a finite queue has a steady state at any
 load, so its formula still holds; they are outside the ADR-001 scope and labelled so.
+
+Convergence (issue #22): `convergence.csv` gives the accuracy of the M/M/1/k table and of the
+theory-vs-simulation table with the first 30 seeds of every point and with all 50, at the
+same run length, next to the stored M/M/1/k tables of earlier runs (CONVERGENCE_REFS).
 """
 from __future__ import annotations
-from experiments.protocol import JOBS_THEORY, jobs_for, n_rep_for
+from experiments.protocol import jobs_for, n_rep_for
 
 from pathlib import Path
 
@@ -27,7 +31,7 @@ import numpy as np
 import pandas as pd
 
 from qsim import theory
-from qsim.bench import ci_summary, compare_to_theory, new_run_dir, save_config, save_table, sweep
+from qsim.bench import RESULTS, ci_summary, compare_to_theory, new_run_dir, save_config, save_table, sweep
 
 from . import style
 
@@ -44,6 +48,11 @@ MODELS = {
 }
 # metric in the table -> (column of qsim.metrics.summarize, key of the formula)
 METRICS = {"mean_occupancy": ("L_sys", "L"), "mean_sojourn": ("sojourn_mean", "W"), "refusal_rate": ("p_refused", "p_block")}
+N_REP_SUBSET = 30  # convergence: the first 30 seeds of every point, same run length (issue #22)
+CONVERGENCE_REFS = {  # earlier runs whose table_mm1k.csv is compared (their replications are not reused)
+    "2026-11-17": "e0_validation/20261117-124600_5bf27d1",
+    "2026-12-07 short": "e0_validation/20261207-153743_15195a7",
+}
 
 
 def theory_vs_sim(n_rep: int, jobs: int, seed0: int = 40_000) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -109,6 +118,7 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     ]
     r = sweep("single", {"mu": 1.0}, grid, n_rep, horizon=lambda p: jobs / p["lam"], independent_seeds=True, seed0=10_000)
     reps.append(r.assign(case="mmck"))
+    mmck_reps = r
     mmck = ci_summary(r, ["c", "buffer", "rho", "lam"])
     for _, row in mmck.iterrows():
         c = int(row["c"])
@@ -144,7 +154,7 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
         for cls in ("ING", "PREPA"):
             _compare(comparisons, "M/G/1 2 classes", point, row, f"{cls}_wait_exec_mean", wq[cls])
 
-    jobs_theory = jobs_for(quick, JOBS_THEORY)
+    jobs_theory = jobs  # same length as the sweeps since issue #22 (was 100,000)
     tvs_reps, tvs = theory_vs_sim(n_rep, jobs_theory)
 
     comp = pd.DataFrame(comparisons)
@@ -159,6 +169,29 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     save_table(run_dir, "summary_mmck", mmck)
     save_table(run_dir, "summary_mg1", mg1)
     save_table(run_dir, "comparison", comp)
+    table = mm1k_table(mmck)
+    save_table(run_dir, "table_mm1k", table)
+    conv = convergence(mmck_reps, tvs_reps, run_dir.name, jobs, jobs_theory)
+    save_table(run_dir, "convergence", conv)
+
+    cover = comp.groupby("case")["theory_in_ci"].agg(["mean", "size"])
+    worst = comp.loc[comp["rel_err"].abs().idxmax()]
+    print(f"[{NAME}] {len(comp)} comparisons, formula inside the 95% CI in {100 * comp['theory_in_ci'].mean():.1f}% of them")
+    print(cover.to_string())
+    seen = table[table["estimable"]]
+    print(f"[{NAME}] M/M/1/k refusal share, theory inside the 95% CI at {seen['theory_in_ci'].sum()} of {len(seen)} estimable points ({len(table) - len(seen)} too rare)")
+    print(f"[{NAME}] largest relative gap: {100 * worst['rel_err']:.2f}% ({worst['case']}, {worst['metric']}, rho={worst['rho']})")
+    tvs["inside"] = (tvs["sim_mean"] - tvs["theory"]).abs() <= tvs["sim_ci"]
+    print(f"[{NAME}] theory vs simulation: formula inside the 95% CI at {tvs['inside'].sum()} of {len(tvs)} rows; "
+          f"largest |relative error| of the mean, in %, per model and load:")
+    print((100 * tvs.assign(err=tvs["rel_error"].abs()).pivot_table(index="model", columns="rho", values="err", aggfunc="max")).round(3).to_string())
+    print(f"[{NAME}] convergence, stable points only (rho < 1; M/M/1/k: >= 10 expected refusals per replication):")
+    print(conv.to_string(index=False, float_format=lambda v: f"{v:.4g}"))
+    return run_dir
+
+
+def mm1k_table(mmck: pd.DataFrame) -> pd.DataFrame:
+    """Refusal share of M/M/1/k (the one-server rows of the M/M/c/K summary) against pi_k."""
     mm1k = mmck[mmck["c"] == 1]
     table = pd.DataFrame({
         "k": mm1k["buffer"].astype(int) + 1,
@@ -172,20 +205,55 @@ def simulate(quick: bool = False, n_rep: int | None = None) -> Path:
     table["theory_in_ci"] = (table["p_refused_sim"] - table["p_refused_theory"]).abs() <= table["p_refused_ci95"]
     # fewer than 10 expected refusals per replication: too rare to estimate, not a test
     table["estimable"] = table["p_refused_theory"] * table["n_arrivals_per_rep"] >= 10
-    save_table(run_dir, "table_mm1k", table.sort_values(["k", "rho"]))
+    return table.sort_values(["k", "rho"])
 
-    cover = comp.groupby("case")["theory_in_ci"].agg(["mean", "size"])
-    worst = comp.loc[comp["rel_err"].abs().idxmax()]
-    print(f"[{NAME}] {len(comp)} comparisons, formula inside the 95% CI in {100 * comp['theory_in_ci'].mean():.1f}% of them")
-    print(cover.to_string())
-    seen = table[table["estimable"]]
-    print(f"[{NAME}] M/M/1/k refusal share, theory inside the 95% CI at {seen['theory_in_ci'].sum()} of {len(seen)} estimable points ({len(table) - len(seen)} too rare)")
-    print(f"[{NAME}] largest relative gap: {100 * worst['rel_err']:.2f}% ({worst['case']}, {worst['metric']}, rho={worst['rho']})")
-    tvs["inside"] = (tvs["sim_mean"] - tvs["theory"]).abs() <= tvs["sim_ci"]
-    print(f"[{NAME}] theory vs simulation: formula inside the 95% CI at {tvs['inside'].sum()} of {len(tvs)} rows; "
-          f"largest |relative error| of the mean, in %, per model and load:")
-    print((100 * tvs.assign(err=tvs["rel_error"].abs()).pivot_table(index="model", columns="rho", values="err", aggfunc="max")).round(3).to_string())
-    return run_dir
+
+def first_seeds(reps: pd.DataFrame, by: list[str], n: int) -> pd.DataFrame:
+    """The replications with the n smallest seeds of every point: the first n of a longer run."""
+    return reps[reps.groupby(by, dropna=False)["seed"].rank(method="first") <= n]
+
+
+def accuracy_mm1k(table: pd.DataFrame) -> dict:
+    """Accuracy of a table_mm1k.csv on its stable, estimable points (rho < 1, >= 10 expected refusals).
+
+    Errors and CI half-widths are relative to the formula, so points of different sizes weigh the same.
+    """
+    s = table[(table["rho"] < 1) & table["estimable"]]
+    err = ((s["p_refused_sim"] - s["p_refused_theory"]) / s["p_refused_theory"]).abs()
+    return {"n_rep": int(s["n_rep"].iloc[0]), "tags_per_rep": int(round(s["n_arrivals_per_rep"].mean(), -2)),
+            "n_points": len(s), "mean_rel_error": err.mean(), "max_rel_error": err.max(),
+            "mean_ci_halfwidth": (s["p_refused_ci95"] / s["p_refused_theory"]).mean(),
+            "share_theory_in_ci": s["theory_in_ci"].mean()}
+
+
+def accuracy_tvs(table: pd.DataFrame, tags_per_rep: int) -> dict:
+    """Same measures on the stable rows of table_theory_vs_sim.csv (every metric of every point)."""
+    s = table[table["stable"]]
+    return {"n_rep": int(s["n_rep"].iloc[0]), "tags_per_rep": tags_per_rep, "n_points": len(s),
+            "mean_rel_error": s["rel_error"].abs().mean(), "max_rel_error": s["rel_error"].abs().max(),
+            "mean_ci_halfwidth": (s["sim_ci"] / s["theory"]).mean(),
+            "share_theory_in_ci": ((s["sim_mean"] - s["theory"]).abs() <= s["sim_ci"]).mean()}
+
+
+def convergence(mmck_reps: pd.DataFrame, tvs_reps: pd.DataFrame, run: str, jobs: int, jobs_theory: int) -> pd.DataFrame:
+    """30 vs all replications at the same length, plus the stored M/M/1/k tables of CONVERGENCE_REFS."""
+    rows = []
+    for label, path in CONVERGENCE_REFS.items():
+        if (RESULTS / path / "table_mm1k.csv").exists():
+            rows.append({"table": "mm1k", "run": label, **accuracy_mm1k(pd.read_csv(RESULTS / path / "table_mm1k.csv"))})
+    one = mmck_reps[mmck_reps["c"] == 1]
+    tvs_by = ["model", "K", "k", "rho", "metric"]
+    n_all = int(one.groupby(["buffer", "rho"])["seed"].count().min())
+    for n in sorted({min(N_REP_SUBSET, n_all), n_all}):
+        sub = first_seeds(one, ["buffer", "rho"], n)
+        rows.append({"table": "mm1k", "run": run, **accuracy_mm1k(mm1k_table(ci_summary(sub, ["c", "buffer", "rho", "lam"])))})
+    for n in sorted({min(N_REP_SUBSET, n_all), n_all}):
+        sub = first_seeds(tvs_reps, tvs_by, n)
+        _, table = compare_to_theory(sub.drop(columns=["rel_error", "best"]), ["model", "K", "k", "rho"])
+        rows.append({"table": "theory_vs_sim", "run": run, **accuracy_tvs(table, int(0.9 * jobs_theory))})
+    out = pd.DataFrame(rows)
+    out.insert(4, "total_tags", out["n_rep"] * out["tags_per_rep"])
+    return out
 
 
 def plot(run_dir: Path) -> None:

@@ -2,7 +2,7 @@
 
 The single entry point for the defence and the report. Each line links to the run that proves it.
 Details: hypotheses in [`MODEL.md`](MODEL.md), iterations in [`ITERATIONS.md`](ITERATIONS.md),
-goal in [`GOAL.md`](GOAL.md), decisions in [`adr/`](adr/). Last updated 2026-12-07.
+goal in [`GOAL.md`](GOAL.md), decisions in [`adr/`](adr/). Last updated 2026-12-07 (E0–E2 rerun, issue #22).
 
 ## 1. Method in four steps
 
@@ -47,8 +47,8 @@ would not notice. d proves the gain is real; the minimum gain decides whether it
 
 | Question | Result | Choice | Proof |
 |---|---|---|---|
-| Is the theory valid? | On 36 stable points (4 models × ρ 0.1/0.4/0.7/0.9) the formula lies inside the 95 % CI; worst error 1.3 % (tandem, ρ = 0.9, slow convergence near saturation) | **Yes, the models hold** | `results/e0_validation/20261207-153743_15195a7/table_theory_vs_sim.csv`, ITERATIONS §9 |
-| Buffers (Q2) | ks = 10 keeps p95 at 4.8 min near saturation (6.7 min with ks = 20); kf = 10 keeps blank pages < 0.01 % | **k_s = k_f = 10** | `results/e2_finite_queues/20261207-155931_15195a7`, ITERATIONS §10 |
+| Is the theory valid? | 36 of 36 stable values (4 models × ρ 0.1/0.4/0.7/0.9, metrics L, W, π_k) inside the 95 % CI; mean error 0.20 %, worst 0.97 % (tandem, ρ = 0.9: long tail near saturation, inside the CI). 50 × 135,000 tags per point; at equal length 50 replications instead of 30 narrow the CI by 25 % (√(30/50) expected) | **Yes, the models hold** | `results/e0_validation/20261207-200643_9b2d58f/table_theory_vs_sim.csv`, `convergence.csv`, ITERATIONS §12 |
+| Buffers (Q2) | ks = 10 keeps p95 at 4.8 min near saturation (6.7 min with ks = 20); kf = 10 keeps blank pages < 0.01 % | **k_s = k_f = 10** | `results/e2_finite_queues/20261207-203434_9b2d58f-dirty`, ITERATIONS §7, §12 |
 | Number of servers | K = 4 is the smallest meeting the hard criterion (p95 4.13 min, QoS 97.9 %). 4→5 worth it (p95 −0.72 min, d 31.6); 5→6 worth it (+5.0 pts under 1 min, d 23.3); 6→7 not (+1.6 pts, below the minimum gain) | **K = 6** (K = 7 if load +20 %): p95 3.2 min, 55 % under 1 min, 0.01 % refused | `results/e5_sizing/20261207-153228_3e3ed07`, ITERATIONS §10 |
 | Backup | The 5-min target is a capacity problem: no backup rule meets it when the send server is ≥ 70 % busy. Where it is met (send load 0.6), systematic backup with a ~15 s re-send takes lost results from 1.9 % to 0 (d 45) for +0.26 min of p95. At send load 0.95 systematic backup drops QoS from 79 % to 50 % | **Systematic backup, short re-send, only when send load ≤ 0.6**; never at ≥ 0.8 | `results/e3b_backup_5min/20261207-153404_2defe91`, ITERATIONS §11 |
 | ING / PREPA | Dams (hold or refuse) and dedicated servers are eliminated. Priority to ING brings ING p95 from 8.7 to 5.0 min at ρ = 0.8; PREPA pays (18 → 25 min) | **Shared FIFO up to ρ 0.6; priority to ING at 0.7–0.8; add servers at 0.9** | `results/e4_channels_dams/20261207-153526_e3ba146`, ITERATIONS §5 bis |
@@ -60,7 +60,7 @@ send server has spare capacity, priority to ING under heavy load.
 
 | Item | State | Impact |
 |---|---|---|
-| Accuracy of the 2026-12-07 E0–E2 runs | Shorter runs (50 × 22,500 tags = 1.1 M) gave a larger mean error (0.58 %) than November (30 × 135,000 = 4.0 M, 0.35 %). Precision depends on total tags (error ∝ 1/√total), not on the replication count alone | Rerun at 50 × 135,000 in progress (issue to be closed by the rerun PR) |
+| Accuracy of E0–E2 | Rerun at 50 × 135,000 tags per point (6.75 M, `JOBS_PER_REP`). M/M/1/k table, stable estimable points: mean error 0.29 % (short 2026-12-07 run 50 × 22,500: 0.96 %; November 30 × 135,000: 0.59 %). Precision follows total tags (CI ∝ 1/√total); 30 → 50 replications at equal length is a modest gain (CI −25 %, mean error 0.37 → 0.29 %) | Closed (issue #22). Remaining error is noise: every value of the theory table is inside its CI; one point is not a convergence measure, the CI half-width is |
 | Reference scenario | E5 uses ks = kf = 10 and a fast send server; E3b uses the Q2 scenario (kf = 5, busy send server) | To unify (team decision) |
 | QoS denominator | E3b and E4 count refused / never-delivered tags as late; E5 counts delivered only (reports both) | To unify; recommendation: count them as late |
 | Fairness ING / PREPA | Populations weighted by tag share; equal weights flip the 0.7–0.8 choice to priority to PREPA | Team decision; show both in the defence |

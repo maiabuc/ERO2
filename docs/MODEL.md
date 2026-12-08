@@ -17,7 +17,7 @@ what would make us change it. Values marked **placeholder** are not based on rea
 | H7 | **Populations**: ING tags 10 times more often than PREPA; a PREPA run is 5 times longer. | Placeholder |
 | H8 | **Dam**: periodic, closed for `tb` then open for `tb/2`, starting closed. While it is closed no ING run can start; ING tags wait in the queue (a variant refuses them instead: `gate_mode="reject"`). Runs already started finish normally. PREPA is never blocked. | Our reading; to confirm |
 | H9 | No preemption, no server failure, no timeout on a run, no limit on tags per student. | Simplification |
-| H10 | **Statistics**: 50 independent replications per point (`experiments/protocol.py`), 25,000 tags each in the sweeps and 100,000 in `table_theory_vs_sim.csv` (E5: 150,000; runs before 2026-12-07: 30 × 150,000), first 10% discarded as warm-up, 95% Student confidence intervals over replications. Formulas are compared only where every stage has ρ < 1 (ADR-001). | Method |
+| H10 | **Statistics**: 50 independent replications per point (`experiments/protocol.py`), 150,000 tags simulated each (`JOBS_PER_REP`, E0–E2 and E5; 135,000 counted after the first 10 % discarded as warm-up), 95 % Student confidence intervals over replications. Precision follows the total number of tags per point (n_rep × tags), not n_rep alone: at equal length, 50 replications instead of 30 narrow the intervals by √(30/50) ≈ 0.77 only (`convergence.csv` of E0, ITERATIONS §12). Earlier runs: 30 × 150,000 before 2026-12-07; 50 × 25,000 (100,000 for `table_theory_vs_sim.csv`) on 2026-12-07, superseded. Formulas are compared only where every stage has ρ < 1 (ADR-001). | Method |
 
 Two seeding schemes are used, on purpose (`independent_seeds` in `qsim.bench.sweep`):
 

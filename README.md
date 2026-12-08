@@ -29,10 +29,10 @@ Requires [uv](https://docs.astral.sh/uv/). From the project folder:
 
 ```sh
 uv sync                                   # create the environment
-uv run pytest                             # 32 checks, about 15 s
+uv run pytest                             # 33 checks, about 15 s
 uv run python -m experiments.run all --quick   # smoke test of every experiment, under a minute
 uv run python -m experiments.run all           # full benchmark, 50 replications per point
-uv run python -m experiments.run e0 e1 e2      # E0-E2 only: about 40 min on 2 cores
+uv run python -m experiments.run e0 e1 e2      # E0-E2 only: about 1 h 15 on 2 cores (50 x 150,000 tags per point)
 uv run python -m experiments.run e4 --plot-only  # redraw the figures of the latest run (E4: also recomputes its analysis tables)
 ```
 
@@ -56,7 +56,8 @@ run is stamped with the commit it was produced from.
 
 Written by E0 in its run folder. M/M/1, M/M/1/k (k = 3), M/M/K and the tandem M/M/K → M/M/1
 (K = 4, send rate 10) at the stable loads ρ = 0.1, 0.4, 0.7, 0.9; 50 replications of
-100,000 tags per point, independent seeds. The formula is the reference.
+150,000 tags per point (135,000 counted after warm-up; `JOBS_PER_REP` in `experiments/protocol.py`),
+independent seeds. The formula is the reference.
 
 | Column | Meaning |
 |---|---|
@@ -69,6 +70,13 @@ Written by E0 in its run folder. M/M/1, M/M/1/k (k = 3), M/M/K and the tandem M/
 
 Every replication, with its own `rel_error` and `best = True` on the closest one, is in
 `replications_theory_vs_sim.csv`. E1 and E2 summaries also carry `rho_s`, `rho_f` and `stable`.
+
+`convergence.csv` (same folder) shows what more replications buy at a fixed run length: the first
+30 seeds of every point against all 50, on this table (`theory_vs_sim`) and on `table_mm1k.csv`
+(`mm1k`, next to the stored tables of the November and short 2026-12-07 runs). Stable points only
+(ρ < 1; for M/M/1/k also ≥ 10 expected refusals per replication). Columns: `n_rep`, `tags_per_rep`
+(counted after warm-up), `total_tags` per point, `n_points`, `mean_rel_error` and `max_rel_error`
+(|sim − theory| / theory), `mean_ci_halfwidth` (95 % half-width / theory), `share_theory_in_ci`.
 
 ## Using the simulator directly
 

@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-12-07T21:07:46+00:00",
+  "git_revision": "9b2d58f-dirty",
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "experiment": "e2_finite_queues",
+  "K": 4,
+  "mu_exec": 1.0,
+  "shift": {
+    "lam": 12.0,
+    "ks": 10,
+    "kf": 10,
+    "mu_send": 10.0
+  },
+  "n_rep": 50,
+  "jobs_per_replication": 150000,
+  "quick": false,
+  "buffers": [
+    0,
+    1,
+    2,
+    5,
+    10,
+    20
+  ],
+  "grid_cases": {
+    "exec_bound": {
+      "lam": 3.8,
+      "mu_send": 7.6
+    },
+    "send_bound": {
+      "lam": 3.2,
+      "mu_send": 3.368421052631579
+    }
+  },
+  "grid_seed0": 30000
+}

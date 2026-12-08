@@ -335,6 +335,7 @@ the send server approaches saturation.
 Runs: `results/e0_validation/20261207-153743_15195a7` (table `table_theory_vs_sim.csv`,
 every replication in `replications_theory_vs_sim.csv`), `results/e1_waterfall/20261207-155259_15195a7`,
 `results/e2_finite_queues/20261207-155931_15195a7`. Issue #12, coaching 1 feedback, ADR-001.
+Superseded by the longer rerun of section 12 (same protocol, 150,000 tags per replication).
 
 **Question.** With 50 replications and only stable configurations, how far is the
 simulation from the formulas, model by model and load by load?
@@ -522,3 +523,77 @@ alone accepts almost any change; `worth_it_d` (d alone) is kept beside `worth_it
    matter more (QoS 94.8 %, p95 5.06). Neither meets 5 min: raise kf or μ_send instead.
 4. Never use a long re-send delay (≥ 4 min), and **no systematic backup at send load
    ≥ 0.8**: it trades a few percent of losses for a collapse of the return time.
+
+## 12. Rerun of E0–E2 at full length: 30 vs 50 replications (issue #22)
+
+Runs: `results/e0_validation/20261207-200643_9b2d58f` (with `convergence.csv`),
+`results/e1_waterfall/20261207-202229_9b2d58f-dirty`, `results/e2_finite_queues/20261207-203434_9b2d58f-dirty`.
+The `-dirty` flag comes from deck files (`slides/`) edited while E1 and E2 were running;
+`experiments/` and `qsim/` were those of commit 9b2d58f.
+
+**Question.** The short runs of section 9 (50 × 22,500 counted tags = 1.1 M per point) were less
+precise on the M/M/1/k table than November (30 × 135,000 = 4.0 M). The coach asked for 50–60
+replications and results closer to theory. What does each lever buy: more replications, or
+longer replications?
+
+**What we did.**
+
+- One constant for the run length, `JOBS_PER_REP = 150,000` in `experiments/protocol.py`
+  (135,000 counted after the 10 % warm-up), used by E0, E1, E2 and `table_theory_vs_sim.csv`
+  (was 25,000 and 100,000). `N_REP = 50`. Quick mode unchanged (5 × 20,000).
+- Runtime estimated first from a timed run (800,000 tags/s for one queue, 520,000 for the
+  tandem, on 2 cores): 71 min for the three experiments, under the 2.5 h budget, so no sweep
+  was cut. Measured: 61 min (E0 16, E1 12, E2 33).
+- `convergence.csv`: the same accuracy measures with the first 30 seeds of every point and
+  with all 50, at the same length (no extra simulation: a 30-replication run with these seeds
+  is exactly that subset). On the M/M/1/k table the stored tables of November and of the short
+  run are added. Stable points only (ρ < 1); on M/M/1/k also ≥ 10 expected refusals per
+  replication (k = 20 at ρ = 0.5 has π = 5 × 10⁻⁷, not measurable).
+
+**Result.**
+
+| Table | Run | Replications × counted tags | Total per point | Mean error | Max error | Mean ½ CI / theory | Theory in CI |
+|---|---|---|---|---|---|---|---|
+| M/M/1/k (17 points) | November | 30 × 135,000 | 4.05 M | 0.59 % | 6.5 % | 1.38 % | 16 / 17 |
+| M/M/1/k | 2026-12-07 short | 50 × 22,500 | 1.13 M | 0.96 % | 8.5 % | 2.59 % | 17 / 17 |
+| M/M/1/k | rerun, first 30 seeds | 30 × 135,000 | 4.05 M | 0.37 % | 2.4 % | 1.49 % | 17 / 17 |
+| M/M/1/k | rerun, all 50 | 50 × 135,000 | 6.75 M | 0.29 % | 1.6 % | 1.08 % | 16 / 17 |
+| theory vs sim (36 values) | rerun, first 30 seeds | 30 × 135,000 | 4.05 M | 0.35 % | 1.8 % | 0.61 % | 34 / 36 |
+| theory vs sim | rerun, all 50 | 50 × 135,000 | 6.75 M | 0.20 % | 0.97 % | 0.45 % | 36 / 36 |
+
+(The 0.35 % and 0.58 % quoted in issue #22 were means over all estimable points, overload
+included; on that basis the rerun gives 0.20 %.)
+
+- **Run length is what mattered.** The short run had 6 times fewer tags per point than the rerun:
+  its CI was 2.4 times wider (√6 ≈ 2.45) and its errors 3 times larger.
+- **30 → 50 replications at equal length is a modest gain, as expected.** The CI half-width
+  shrinks by 0.73–0.75, close to √(30/50) = 0.77. The mean error falls by 21 % (M/M/1/k) and
+  43 % (theory table); the second figure is partly luck: a mean over 17 or 36 points still
+  moves with the draw. Example: the short run's theory table (50 × 90,000) had a mean error
+  of 0.15 %, lower than the rerun's 0.20 %, with wider intervals (0.55 % against 0.45 %).
+  The CI width is the measure of precision; one point's error is not.
+- **Theory table, largest |relative error| per model and load (%):**
+
+  | Model | ρ = 0.1 | 0.4 | 0.7 | 0.9 |
+  |---|---|---|---|---|
+  | M/M/1 | 0.11 | 0.06 | 0.16 | 0.67 |
+  | M/M/1/k (k = 3) | 0.82 | 0.28 | 0.03 | 0.10 |
+  | M/M/K (K = 4) | 0.10 | 0.02 | 0.09 | 0.86 |
+  | M/M/K → M/M/1 | 0.04 | 0.04 | 0.01 | 0.97 |
+
+  All 36 values inside the 95 % CI. The tandem at ρ = 0.9 went from 1.33 % to 0.97 %; M/M/1
+  and M/M/K at 0.9 went up (0.08 → 0.67 %, 0.16 → 0.86 %) while staying well inside their
+  intervals (± 1.6 % and ± 1.4 % of the theory): near saturation the sojourn time has a long tail
+  and a single point still moves by about its half-width. M/M/1/k at 0.1 is a rare event
+  (π_3 = 9 × 10⁻⁴, about 120 refusals per replication): its CI is ± 2.8 %.
+- Other checks, 50 × 135,000: E0 formula inside the CI in 93.4 % of 273 comparisons; E1-A
+  Jackson formula at 27 of 28 points (7 of 7 at K = 4); E2-A refusal formula at 30 of 32 points
+  with enough events (both misses within 1.14 half-widths). E1 and E2 conclusions unchanged:
+  execution shape ratios 0.60–2.23 at ρ = 0.95; ks = 10 keeps p95 at 4.80 min (6.67 min with
+  ks = 20), blank pages 0.007 %.
+
+**Decision.** E0–E2 use 50 × 150,000 tags from now on (`JOBS_PER_REP`). Every stable value of
+the theory table is within 1 % of the formula and inside its interval. Reporting rule: precision
+is stated as the CI half-width at a given total of tags per point; more replications alone are
+not a way to get closer to the theory, longer runs are.
+

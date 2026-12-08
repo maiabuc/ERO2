@@ -2,9 +2,10 @@
 
 N_REP = 50                 # replications per point (coaching 1: 50-60)
 N_REP_QUICK = 5            # smoke tests only
-JOBS_PER_REP = 25_000      # tags per replication in the sweeps (was 150,000 with 30 reps):
-                           # 50 x 25,000 keeps E0-E2 under 30 min on 2 cores
-JOBS_THEORY = 100_000      # tags per replication for table_theory_vs_sim.csv (16 points, more precision)
+JOBS_PER_REP = 150_000     # tags simulated per replication in E0-E2, table_theory_vs_sim.csv included;
+                           # the first 10 % are warm-up, so 135,000 are counted (same length as November).
+                           # Precision follows the total tags per point (n_rep x tags), not n_rep alone:
+                           # 50 x 25,000 (2026-12-07) was less precise than 30 x 150,000 (issue #22).
 JOBS_QUICK = 20_000        # smoke tests only
 TIME_UNIT_MIN = 1.0        # 1 simulation time unit = 1 minute (assumption, no real data)
 
