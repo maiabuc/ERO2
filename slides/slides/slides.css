@@ -20,6 +20,23 @@
 .callout-b .bullets { font-size: inherit; gap: 10px; }
 
 
+/* ---------- management message + technical proof (slides 5 on) ---------- */
+.headline.is-msg { font-size: 62px; line-height: 1.05; top: 100px; }
+.headline.is-msg em { font-style: normal; color: var(--accent); }
+.proof {
+  display: grid; gap: 0 28px; align-items: start; box-sizing: border-box; padding: 16px 26px 18px 0;
+  border-radius: 8px; background: #fff; border: 2px solid var(--line); overflow: hidden;
+}
+.proof .pf-tag {
+  align-self: stretch; display: grid; place-items: center; padding: 0 18px; margin: -16px 0 -18px;
+  writing-mode: vertical-rl; transform: rotate(180deg); font-size: 18px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--bg); background: var(--ink-2);
+}
+.proof .pf-k { font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+.proof .pf-v { font-size: 23px; line-height: 1.3; color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere; }
+.proof .pf-v .math { font-size: 1.05em; }
+.fine { font-size: 20px; line-height: 1.35; color: var(--ink-2); text-wrap: pretty; }
+
 /* ---------- charts shared by several slides: formula as a line, simulation as dots ---------- */
 .va-th { fill: none; stroke: var(--ink-2); stroke-width: 2.5; }
 .va-dot { fill: var(--accent); stroke: #fff; stroke-width: 2; }
@@ -94,25 +111,27 @@
 .q1-rho { font-size: 24px; line-height: 1.3; color: var(--ink-2); }
 .q1-note { font-size: 26px; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
 
-/* ---------- 05 criteria ---------- */
-#s-criteria .cr-src { font-size: 26px; color: var(--ink-2); }
-#s-criteria .cr-num { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 36px; font-weight: 700; color: var(--ink); background: var(--soft); }
-#s-criteria .cr-num.is-hard { color: #fff; background: var(--danger); }
-#s-criteria .cr-name { font-size: 38px; font-weight: 700; line-height: 1.2; }
-#s-criteria .cr-rule { font-size: 25px; line-height: 1.3; color: var(--ink-2); }
-#s-criteria .cr-ev { font-size: 25px; line-height: 1.3; color: var(--ink-2); text-wrap: pretty; }
-#s-criteria .cr-ev > b:first-child { font-size: 30px; color: var(--accent); margin-right: 6px; }
-#s-criteria .cr-note { font-size: 26px; color: var(--ink); }
+/* ---------- 05 need ---------- */
+#s-need .cr-src { font-size: 26px; color: var(--ink-2); }
+#s-need .cr-num { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 36px; font-weight: 700; color: var(--ink); background: var(--soft); }
+#s-need .cr-num.is-hard { color: #fff; background: var(--danger); }
+#s-need .cr-name { font-size: 38px; font-weight: 700; line-height: 1.2; }
+#s-need .cr-rule { font-size: 25px; line-height: 1.3; color: var(--ink-2); }
+#s-need .cr-ev { font-size: 25px; line-height: 1.3; color: var(--ink-2); text-wrap: pretty; }
+#s-need .cr-ev > b:first-child { font-size: 30px; color: var(--accent); margin-right: 6px; }
+#s-need .cr-note { font-size: 26px; color: var(--ink); }
 
 /* ---------- 06 Q2 ---------- */
 #s-q2 .q2-title { font-size: 32px; font-weight: 700; }
 #s-q2 .q2-cell {
   display: grid; place-items: center; box-sizing: border-box; border: 1px solid var(--bg);
-  font-size: 21px; font-weight: 600; color: var(--ink); transition: background .6s var(--ease), color .6s;
+  font-size: 19px; font-weight: 600; color: var(--ink); transition: background .6s var(--ease), color .6s;
 }
 #s-q2 .q2-cell.is-dark { color: #fff; }
 #s-q2 .q2-col { fill: none; stroke: var(--ink); stroke-width: 5; }
-#s-q2 .q2-case { font-size: 26px; color: var(--ink-2); }
+#s-q2 .q2-foot { display: grid; gap: 8px; }
+#s-q2 .q2-case { font-size: 22px; line-height: 1.3; color: var(--ink-2); text-wrap: pretty; }
+#s-q2 .q2-rule { font-size: 25px; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
 #s-q2 .q2-case b { color: var(--ink); }
 
 /* ---------- 07 sizing ---------- */
@@ -155,7 +174,26 @@
 #s-channels .ch-seg b { font-size: 28px; }
 #s-channels .ch-seg span { font-size: 22px; line-height: 1.3; color: var(--ink-2); }
 
-/* ---------- 10 summary ---------- */
+/* ---------- 10 gains ---------- */
+#s-gains .gn-table { border-collapse: collapse; font-size: 26px; line-height: 1.25; }
+#s-gains .gn-table th { text-align: left; padding: 8px 12px; font-size: 19px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); border-bottom: 3px solid var(--ink); white-space: nowrap; }
+#s-gains .gn-table td { padding: 12px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+#s-gains .gn-table tr.is-cont td { border-top: 0; }
+#s-gains .gn-table .r { text-align: right; }
+#s-gains .gn-table td.n { width: 52px; padding-left: 0; }
+#s-gains .gn-table .cr-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 26px; font-weight: 700; background: var(--soft); }
+#s-gains .gn-table .cr-num.is-hard { color: #fff; background: var(--danger); }
+#s-gains .gn-table td.name { font-weight: 700; }
+#s-gains .gn-table td.metric { font-size: 22px; color: var(--ink-2); }
+#s-gains .gn-table td.a { color: var(--ink-2); white-space: nowrap; }
+#s-gains .gn-table td.b { font-size: 32px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+#s-gains .gn-table td.lever { font-size: 21px; color: var(--ink-2); }
+#s-gains .gn-cost { display: grid; gap: 14px; align-content: start; box-sizing: border-box; padding: 22px 24px; border-radius: 10px; background: #fff; border: 2px solid var(--line); border-top: 8px solid var(--ink-2); }
+#s-gains .gn-h { font-family: var(--font-display); font-size: 36px; font-weight: 700; }
+#s-gains .gn-cost .bullets { font-size: 23px; gap: 14px; }
+
+/* ---------- 11 summary ---------- */
+#s-summary .sm-wrap { display: grid; gap: 14px; }
 #s-summary .sm-table { border-collapse: collapse; font-size: 23px; line-height: 1.25; }
 #s-summary .sm-table th { text-align: left; padding: 10px 12px; font-size: 20px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); border-bottom: 3px solid var(--ink); }
 #s-summary .sm-table td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
@@ -167,14 +205,16 @@
 #s-summary .sm-table td.c4 { color: var(--accent); font-weight: 600; white-space: nowrap; }
 #s-summary .sm-table td.c6 { font-weight: 700; color: var(--accent); }
 
-/* ---------- 11 recommendations ---------- */
+/* ---------- 12 recommendation ---------- */
+#s-reco .rc-lead { font-size: 32px; line-height: 1.3; color: var(--ink-2); text-wrap: pretty; }
+#s-reco .rc-n { font-family: var(--font-display); font-size: 64px; font-weight: 700; line-height: 1; color: var(--accent); }
 #s-reco .rc-card { display: grid; align-content: start; gap: 10px; padding: 22px 26px; box-sizing: border-box; border-radius: 10px; background: #fff; border: 2px solid var(--line); border-top: 8px solid var(--accent); }
-#s-reco .rc-h { font-family: var(--font-display); font-size: 44px; font-weight: 700; color: var(--accent); line-height: 1; }
+#s-reco .rc-h { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--ink); line-height: 1.1; }
 #s-reco .rc-b { font-size: 26px; line-height: 1.3; text-wrap: pretty; }
 #s-reco .callout-b .bullets { font-size: 30px; gap: 12px; }
 #s-reco .rc-lim { font-size: 25px; line-height: 1.35; color: var(--ink-2); }
 
-/* ---------- 12 end ---------- */
+/* ---------- 13 end ---------- */
 #s-end .en-hero {
   position: absolute; left: 134px; top: 360px; margin: 0;
   font-family: var(--font-display); font-weight: 700; font-size: 180px; line-height: 1; letter-spacing: -.015em; color: var(--accent);
