@@ -7,7 +7,9 @@
 
   const W = 1920, H = 1080;
   const SPEAKERS = [{ first: 'Groupe' }];
-  // [slide id, speaker index, short title for the menu, part shown in the slide header]
+  // [slide id, speaker index, short title for the menu, part shown in the slide header,
+  //  annex label]. Annexes (A1...) come after "Merci" and are shown only if the jury asks:
+  // they are left out of the slide count, the progress line and the 15-min talk.
   const ORDER = [
     ['title', 0, 'Titre', ''],
     ['model', 0, 'Le modèle', 'Le modèle'],
@@ -22,8 +24,16 @@
     ['summary', 0, 'Synthèse technique', 'Synthèse'],
     ['reco', 0, 'Recommandation', 'Recommandation'],
     ['end', 0, 'Merci', ''],
+    ['a1-method', 0, 'A1 · Démarche', 'Annexe A1 · Démarche', 'A1'],
+    ['a2-steps', 0, 'A2 · Étapes du projet', 'Annexe A2 · Étapes du projet', 'A2'],
+    ['a3-hyp', 0, 'A3 · Hypothèses', 'Annexe A3 · Hypothèses du modèle', 'A3'],
+    ['a4-findings', 0, 'A4 · Trouvailles', 'Annexe A4 · Nos trouvailles', 'A4'],
+    ['a5-stats', 0, 'A5 · Méthode statistique', 'Annexe A5 · Méthode statistique', 'A5'],
+    ['a6-limits', 0, 'A6 · Limites', 'Annexe A6 · Limites et prochaines étapes', 'A6'],
   ];
-  const TOTAL_TARGET = 15 * 60;   // seconds: 15 min of talk
+  const MAIN = ORDER.filter(o => !o[4]).length;   // slides of the talk (1-13)
+  const N_ANNEX = ORDER.length - MAIN;
+  const TOTAL_TARGET = 15 * 60;   // seconds: 15 min of talk, slides 1-MAIN only
   const SPEAKER_TARGET = 15 * 60; // one voice for the whole talk
 
   const TOKENS = (() => {
@@ -47,7 +57,7 @@
   let stage, viewport, chrome, cur = -1, step = 0, started = false;
 
   const Deck = window.Deck = {
-    W: W, H: H, SPEAKERS: SPEAKERS, ORDER: ORDER.map(o => o[0]), TOKENS: TOKENS, SHOT: SHOT,
+    W: W, H: H, SPEAKERS: SPEAKERS, ORDER: ORDER.map(o => o[0]), MAIN: MAIN, TOKENS: TOKENS, SHOT: SHOT,
     slide(def) { defs[def.id] = def; },
     boot: boot,
     go: (i, s) => go(i, s || 0, 0),
@@ -95,13 +105,13 @@
   }
 
   function buildSlides() {
-    ORDER.forEach(([id, speaker, short, part], i) => {
+    ORDER.forEach(([id, speaker, short, part, annex], i) => {
       const def = defs[id] || null;
       const root = el('section', 'slide');
       root.id = 's-' + id;
       root.dataset.speaker = speaker;
       stage.appendChild(root);
-      const rec = { id: id, i: i, speaker: speaker, short: short, def: def, root: root, steps: stepsFor(id, def), step: 0, active: false, loops: new Set(), tl: null };
+      const rec = { id: id, i: i, speaker: speaker, short: short, annex: annex || null, def: def, root: root, steps: stepsFor(id, def), step: 0, active: false, loops: new Set(), tl: null };
       rec.api = makeApi(rec);
       recs.push(rec);
       if (!def) {
@@ -109,7 +119,9 @@
       } else {
         try { def.mount && def.mount(root, rec.api); } catch (err) { fail(rec, err); }
       }
-      if (part) root.appendChild(el('div', 'slide-part', '<span>' + part + '</span><span>' + (i + 1) + ' / ' + ORDER.length + '</span>'));
+      if (annex) root.classList.add('is-annex');
+      const num = annex ? annex + ' / A' + N_ANNEX : (i + 1) + ' / ' + MAIN;
+      if (part) root.appendChild(el('div', 'slide-part', '<span>' + part + '</span><span>' + num + '</span>'));
     });
   }
 
@@ -215,7 +227,11 @@
     stage.appendChild(chrome);
     if (SHOT) chrome.classList.add('is-hidden');
   }
-  function updateChrome() { chrome.firstChild.style.width = ((cur + 1) / recs.length * 100) + '%'; }
+  // progress over the talk only: full on "Merci", hidden in the annexes
+  function updateChrome() {
+    chrome.firstChild.style.width = (Math.min(cur + 1, MAIN) / MAIN * 100) + '%';
+    chrome.classList.toggle('is-annex', !!recs[cur].annex);
+  }
 
   // ---------- notes ----------
   let notesBox = null;
@@ -271,7 +287,7 @@
       const li = el('li');
       const b = el('button', r.i === cur ? 'is-current' : '');
       b.type = 'button';
-      b.innerHTML = '<small>' + String(r.i + 1).padStart(2, '0') + '</small><span>' + r.short + '</span><em>' + SPEAKERS[r.speaker].first + '</em>';
+      b.innerHTML = '<small>' + (r.annex || String(r.i + 1).padStart(2, '0')) + '</small><span>' + r.short + '</span><em>' + SPEAKERS[r.speaker].first + '</em>';
       b.addEventListener('click', ev => { ev.stopPropagation(); toggleMenu(); go(r.i, 0, 0); });
       li.appendChild(b);
       ol.appendChild(li);
@@ -319,7 +335,7 @@
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
     else if (k === 'Home') go(0, 0, 0);
-    else if (k === 'End') go(recs.length - 1, 0, 0);
+    else if (k === 'End') go(MAIN - 1, 0, 0);   // "Merci"; the annexes follow it
     else if (k === 'n' || k === 'N') toggleNotes();
     else if (k === 't' || k === 'T') toggleTimer();
     else if (k === 'r' || k === 'R') { tStart = performance.now(); tSpeaker = tStart; }
