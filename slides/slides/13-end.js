@@ -1,4 +1,4 @@
-/* 12 · end: thanks, with the model still running on the right, as on the title slide.
+/* 13 · end: thanks, with the model still running on the right, as on the title slide.
    Prepared answers to the likely questions are in the speaker notes. */
 (function () {
   'use strict';

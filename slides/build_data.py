@@ -144,7 +144,15 @@ def e2() -> dict:
     # theory: refusals depend on ks only, the first stage is an M/M/K/(K+ks)
     for case, d in cases.items():
         d["thRefused"] = {str(k): r(theory.mmck(d["lam"], c["mu_exec"], c["K"], k)["p_block"]) for k in ks}
-    return {"ks": ks, "kf": kf, "K": c["K"], "muS": c["mu_exec"], "cases": cases,
+    # retained buffers (ks = kf = 10, E5) and the widest ks, with their 95 % CI, for the proof line
+    keep = {}
+    for case, d in b.groupby("case"):
+        keep[case] = {}
+        for k in (10, max(ks)):
+            x = d[(d["ks"] == k) & (d["kf"] == 10)].iloc[0]
+            keep[case][str(k)] = {"p95": r(x.sojourn_p95, 4), "p95Ci": r(x.sojourn_p95_ci), "refused": r(x.p_refused),
+                                  "refusedCi": r(x.p_refused_ci), "blank": r(x.p_blank_exec), "blankCi": r(x.p_blank_exec_ci)}
+    return {"ks": ks, "kf": kf, "K": c["K"], "muS": c["mu_exec"], "cases": cases, "keep": keep,
             "reps": int(c["n_rep"]), "jobs": int(c["jobs_per_replication"]), "run": Path(RUNS["e2"]).name}
 
 
@@ -302,9 +310,17 @@ def survey() -> dict:
     return out
 
 
+def goal() -> dict:
+    """Client goal and decision thresholds (experiments/protocol.py, docs/GOAL.md, ADR-002)."""
+    from experiments import protocol as pr
+    g = cfg("e5")
+    return {"sla": pr.SLA_MAX_MIN, "target": pr.TARGET_MIN, "qosMin": pr.QOS_MIN_SHARE, "dMin": pr.COHEN_D_MIN,
+            "unitMin": pr.TIME_UNIT_MIN, "minGain": g["min_gain"], "reps": pr.N_REP}
+
+
 def main() -> None:
     data = {
-        "meta": {"unitMin": 1, "ci": 0.95, "reps": 50, "runs": RUNS},
+        "meta": {"unitMin": 1, "ci": 0.95, "reps": 50, "runs": RUNS}, "goal": goal(),
         "e0": e0(), "e1": e1(), "e2": e2(), "e5": e5(), "e3b": e3b(), "e4": e4(), "survey": survey(),
     }
     # extra theory points for the summary table (formula from qsim.theory, parameters of the runs)

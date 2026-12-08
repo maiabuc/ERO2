@@ -88,6 +88,14 @@
       f.s = s;
       return f;
     },
+    /** Proof band under a management message: a row of [label, html] cells (model, load,
+        sample, verdict), placed at y on the 1640-px content width. */
+    proof(root, items, y, h) {
+      const box = L.at('div', 'proof', '<p class="pf-tag">Preuve</p>' + items.map(([k, v]) => '<div class="pf-cell"><p class="pf-k">' + k + '</p><p class="pf-v">' + v + '</p></div>').join(''), root, 140, y, 1640);
+      box.style.gridTemplateColumns = 'auto ' + items.map(() => 'minmax(0, 1fr)').join(' ');
+      if (h) box.style.height = h + 'px';
+      return box;
+    },
     /** A looping muted video, or an image. */
     video(src, parent, x, y, w, h, cls) {
       const v = L.at('video', 'media ' + (cls || ''), null, parent, x, y, w);

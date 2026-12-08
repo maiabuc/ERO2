@@ -38,7 +38,7 @@ the videos, the second lecture and the TP have not been seen yet.
 | Iteration log | `ITERATIONS.md` | Eleven iterations recorded, plus E4 v2 (§5 bis) |
 | Q1 queue sizes over time, Q2 ks × kf grid at fixed K, Q3.1 backup on a Q2 scenario, M/M/1/k check | E1-D, E2-D, E3-C, E0 | Done (2026-11-17) |
 | Theory vs simulation v2: 50 replications, stability per configuration, relative error and best replication (issue #12) | E0 `table_theory_vs_sim.csv`, E1, E2 | Done (2026-12-07), entry 9 of `ITERATIONS.md` |
-| Defence deck (web, 15 min, 12 slides): stable cases only, theory vs simulation, client criteria, Q2, sizing K, backup, ING/PREPA, summary, recommendations (#7) | `slides/`, data from `slides/build_data.py` | Draft for rehearsal (2026-12-07) |
+| Defence deck (web, 15 min, 13 slides), reworked for a management audience after the teacher's feedback: slides 1–4 unchanged (live model, M/M/4 → M/M/1, theory vs simulation with 30 vs 50 replications, Q1); from slide 5 each result leads with a decision and its effect for students, the technical proof (Kendall model, ρ, n = 50, 95 % CI, Cohen's d + minimum gain) underneath; new "Le besoin" and "Ce que la direction gagne" slides; recommendation and 3 next steps for management (#7) | `slides/`, data from `slides/build_data.py` | Draft for rehearsal (2026-12-08, PR `feat/7-deck-comex`) |
 | Report outline | `REPORT_OUTLINE.md` | Outline only |
 | Course notebook repaired | `course/simuler-une-file-dattente.ipynb` | Opens in Jupyter |
 
