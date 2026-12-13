@@ -1,11 +1,11 @@
-/* A5 · statistical method (docs/MODEL.md H10 and denominators, docs/GOAL.md, ADR-001, ADR-002,
+/* A7 · statistical method (docs/MODEL.md H10 and denominators, docs/GOAL.md, ADR-001, ADR-002,
    ITERATIONS §5 bis and §11): protocol, effect size, and which tag enters which metric. */
 (function () {
   'use strict';
   const CW = (1640 - 2 * 28) / 3, Y = 250, H = 660;
 
   Deck.slide({
-    id: 'a5-stats',
+    id: 'a7-stats',
     mount(root) {
       const D = window.DATA, A = D.annex, G = D.goal;
       const n = D.meta.reps, counted = D.e0.conv.find(x => x.reps === n).tags;

@@ -1,9 +1,9 @@
-/* A6 · limits and next steps (docs/RESULTS.md §5, docs/STATUS.md, ADR-002, slide 12). */
+/* A8 · limits and next steps (docs/RESULTS.md §5, docs/STATUS.md, ADR-002, annex A2). */
 (function () {
   'use strict';
 
   Deck.slide({
-    id: 'a6-limits',
+    id: 'a8-limits',
     mount(root) {
       const D = window.DATA, A = D.annex;
       const M = t => '<span class="math">' + t + '</span>';

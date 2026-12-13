@@ -57,6 +57,7 @@ def r(v, n=5):
 
 
 # ---------------------------------------------------------------- E0 theory vs simulation
+E0_GOOD, E0_WARN = 0.005, 0.01  # relative error bands of the slide-3 table (0.5 % and 1 %)
 def e0() -> dict:
     t = pd.read_csv(run("e0") / "table_theory_vs_sim.csv")
     t = t[t["stable"]]
@@ -81,6 +82,8 @@ def e0() -> dict:
         "jobs": int(c["theory_vs_sim"]["jobs_per_replication"]), "muF": c["theory_vs_sim"]["mu_send"],
         "run": Path(RUNS["e0"]).name,
         "conv": e0_convergence(),
+        # colour bands of the error table on slide 3: green below "good", amber up to "warn"
+        "bands": {"good": E0_GOOD, "warn": E0_WARN},
     }
 
 
@@ -130,6 +133,7 @@ def e1() -> dict:
 
 
 # ---------------------------------------------------------------- E2 buffers ks x kf
+E2_HEAT_MAX = 0.5  # share at which a heatmap cell of slide 6 reaches the full red
 def e2() -> dict:
     c = cfg("e2")
     b = pd.read_csv(run("e2") / "summary_buffers.csv")
@@ -155,6 +159,7 @@ def e2() -> dict:
             keep[case][str(k)] = {"p95": r(x.sojourn_p95, 4), "p95Ci": r(x.sojourn_p95_ci), "refused": r(x.p_refused),
                                   "refusedCi": r(x.p_refused_ci), "blank": r(x.p_blank_exec), "blankCi": r(x.p_blank_exec_ci)}
     return {"ks": ks, "kf": kf, "K": c["K"], "muS": c["mu_exec"], "cases": cases, "keep": keep,
+            "heatMax": E2_HEAT_MAX,
             "reps": int(c["n_rep"]), "jobs": int(c["jobs_per_replication"]), "run": Path(RUNS["e2"]).name}
 
 
@@ -312,8 +317,8 @@ def survey() -> dict:
     return out
 
 
-# ---------------------------------------------------------------- annexes (A1-A6)
-# Commits that mark the project's steps on the timeline of annex A2 (git log of main).
+# ---------------------------------------------------------------- annexes (A3-A8)
+# Commits that mark the project's steps on the timeline of annex A4 (git log of main).
 COMMITS = {
     "import": "944ec36",   # TD base imported (simulator qsim, E0-E4) and coaching-1 deck
     "adr001": "88408db",   # ADR-001: goal, units, 50 replications, sizing K in scope

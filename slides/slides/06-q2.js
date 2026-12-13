@@ -1,18 +1,19 @@
-/* 06 · Q2 (E2 part D): ks x kf at fixed K, two heatmaps. Left: refused tags / submitted
-   tags; right: blank pages / finished corrections. Click 2 switches from the case where the
+/* 06 · Q2 (E2 part D): ks x kf at fixed K, two heatmaps (cartes de chaleur), rows = ks,
+   columns = kf, colour = the value of the cell, white (0) to full red (DATA.e2.heatMax). Left:
+   refused tags / submitted tags; right: blank pages / finished corrections. Click 2 switches from the case where the
    test servers are near saturation to the case where the send server is, and outlines the
    kf = 20 column, where a larger ks gives more blank pages. Management message first,
    technical proof (model, load, sample, verdict) underneath. */
 (function () {
   'use strict';
-  const C = 58, N = 6, GY = 352, GX = [420, 1240];
+  const C = 56, N = 6, GY = 392, GX = [400, 1200];
   const CASE_TXT = {
     exec_bound: 'Cas 1 : tests proches de la saturation',
     send_bound: 'Cas 2 : envoi proche de la saturation',
   };
 
   function tint(v) {
-    const t = Math.min(1, Math.sqrt(v / 0.5));
+    const t = Math.min(1, Math.sqrt(v / window.DATA.e2.heatMax));
     // white to --danger (#D7263D)
     const mix = (a, b) => Math.round(a + (b - a) * t);
     return { fill: 'rgb(' + mix(255, 215) + ',' + mix(255, 38) + ',' + mix(255, 61) + ')', dark: t > 0.62 };
@@ -27,14 +28,22 @@
       const D1 = E.cases.exec_bound, D2 = E.cases.send_bound;
       root.innerHTML = '<h2 class="headline is-msg">Files de ' + KS + ' places : <em>p95 ' + L.fmt(keep.p95, 1) + ' min</em> et ' + (keep.blank < 0.0001 ? 'moins de 0,01\u202f%' : L.pct(keep.blank)) + ' de pages blanches, même près de la saturation</h2>';
       this.cells = [[], []];
-      ['Tags refusés / tags soumis (%)', 'Pages blanches / corrections (%)'].forEach((title, g) => {
+      const M = t => '<span class="math">' + t + '</span>';
+      const hot = L.fmt(E.heatMax * 100, 0) + '\u202f%';
+      const GRIDS = [
+        ['refus', 'tags refusés / tags soumis'],
+        ['pages blanches', 'pages blanches / corrections terminées'],
+      ];
+      GRIDS.forEach(([what, ratio], g) => {
         const wrap = L.at('div', 'q2-grid', '', root, 0, 0);
         if (g === 1) wrap.dataset.step = 1;
-        const x0 = GX[g];
-        L.at('p', 'q2-title', title, wrap, x0 - 110, 252, 700);
-        L.at('p', 'tick', '<span class="math">k<sub>f</sub></span> →', wrap, x0 - 80, GY - 42, 80);
-        L.at('p', 'tick', '<span class="math">k<sub>s</sub></span> ↓', wrap, x0 - 100, GY - 6, 80);
-        E.kf.forEach((v, j) => L.at('p', 'tick center num', v, wrap, x0 + j * C, GY - 42, C));
+        const x0 = GX[g], tx = x0 - 140, tw = g ? 1780 - tx : GX[1] - 150 - tx;
+        L.at('p', 'q2-title', 'Carte de chaleur (heatmap) ' + M('k<sub>s</sub> × k<sub>f</sub>') + ' : ' + what + ' (%)', wrap, tx, 246, tw);
+        L.at('p', 'q2-sub', 'couleur = ' + ratio + ' : blanc 0\u202f%, rouge ≥ ' + hot, wrap, tx, 286, tw);
+        L.at('p', 'q2-ax center', 'colonnes : ' + M('k<sub>f</sub>') + ' (places dans la file d\'envoi) →', wrap, x0 - 60, GY - 74, N * C + 120);
+        const ro = L.at('p', 'q2-ax q2-ax-v', 'lignes : ' + M('k<sub>s</sub>') + ' (places d\'exécution) →', wrap, x0 - 116, GY, 34);
+        ro.style.height = N * C + 'px';
+        E.kf.forEach((v, j) => L.at('p', 'tick center num', v, wrap, x0 + j * C, GY - 38, C));
         E.ks.forEach((v, i) => L.at('p', 'tick right num', v, wrap, x0 - 70, GY + i * C + C / 2 - 16, 56));
         for (let i = 0; i < N; i++) {
           for (let j = 0; j < N; j++) {

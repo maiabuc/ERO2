@@ -8,7 +8,7 @@
   const W = 1920, H = 1080;
   const SPEAKERS = [{ first: 'Groupe' }];
   // [slide id, speaker index, short title for the menu, part shown in the slide header,
-  //  annex label]. Annexes (A1...) come after "Merci" and are shown only if the jury asks:
+  //  annex label]. Annexes (A1-A8) come after "Merci" and are shown only if the jury asks:
   // they are left out of the slide count, the progress line and the 15-min talk.
   const ORDER = [
     ['title', 0, 'Titre', ''],
@@ -21,17 +21,17 @@
     ['backup', 0, 'Backup', 'Q3 · Backup'],
     ['channels', 0, 'ING / PREPA', 'Q4 · Channels and dams'],
     ['gains', 0, 'Ce que la direction gagne', 'Ce que la direction gagne'],
-    ['summary', 0, 'Synthèse technique', 'Synthèse'],
-    ['reco', 0, 'Recommandation', 'Recommandation'],
     ['end', 0, 'Merci', ''],
-    ['a1-method', 0, 'A1 · Démarche', 'Annexe A1 · Démarche', 'A1'],
-    ['a2-steps', 0, 'A2 · Étapes du projet', 'Annexe A2 · Étapes du projet', 'A2'],
-    ['a3-hyp', 0, 'A3 · Hypothèses', 'Annexe A3 · Hypothèses du modèle', 'A3'],
-    ['a4-findings', 0, 'A4 · Trouvailles', 'Annexe A4 · Nos trouvailles', 'A4'],
-    ['a5-stats', 0, 'A5 · Méthode statistique', 'Annexe A5 · Méthode statistique', 'A5'],
-    ['a6-limits', 0, 'A6 · Limites', 'Annexe A6 · Limites et prochaines étapes', 'A6'],
+    ['a1-summary', 0, 'A1 · Tableau récapitulatif', 'Annexe A1 · Tableau récapitulatif', 'A1'],
+    ['a2-reco', 0, 'A2 · Recommandation', 'Annexe A2 · Recommandation', 'A2'],
+    ['a3-method', 0, 'A3 · Démarche', 'Annexe A3 · Démarche', 'A3'],
+    ['a4-steps', 0, 'A4 · Étapes du projet', 'Annexe A4 · Étapes du projet', 'A4'],
+    ['a5-hyp', 0, 'A5 · Hypothèses', 'Annexe A5 · Hypothèses du modèle', 'A5'],
+    ['a6-findings', 0, 'A6 · Trouvailles', 'Annexe A6 · Nos trouvailles', 'A6'],
+    ['a7-stats', 0, 'A7 · Méthode statistique', 'Annexe A7 · Méthode statistique', 'A7'],
+    ['a8-limits', 0, 'A8 · Limites', 'Annexe A8 · Limites et prochaines étapes', 'A8'],
   ];
-  const MAIN = ORDER.filter(o => !o[4]).length;   // slides of the talk (1-13)
+  const MAIN = ORDER.filter(o => !o[4]).length;   // slides of the talk (1-11, "Merci" last)
   const N_ANNEX = ORDER.length - MAIN;
   const TOTAL_TARGET = 15 * 60;   // seconds: 15 min of talk, slides 1-MAIN only
   const SPEAKER_TARGET = 15 * 60; // one voice for the whole talk

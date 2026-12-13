@@ -1,10 +1,10 @@
-/* A3 · model hypotheses H1-H10 (docs/MODEL.md), condensed: what is assumed, the value used,
+/* A5 · model hypotheses H1-H10 (docs/MODEL.md), condensed: what is assumed, the value used,
    and its status (convention, placeholder, our reading of the subject to confirm, tested...). */
 (function () {
   'use strict';
 
   Deck.slide({
-    id: 'a3-hyp',
+    id: 'a5-hyp',
     mount(root) {
       const D = window.DATA, A = D.annex;
       const M = t => '<span class="math">' + t + '</span>';
@@ -23,7 +23,7 @@
         ['H7', 'Populations', 'ING tague ' + D.e4.ratio + ' × plus que PREPA ; un run PREPA est ' + L.fmt(D.e4.muIng / D.e4.muPrepa, 0) + ' × plus long', 'ph'],
         ['H8', 'Barrage', 'Périodique : fermé ' + M('t<sub>b</sub>') + ', ouvert ' + M('t<sub>b</sub>') + '/2 ; tags ING retenus (variante : refusés) ; PREPA jamais bloqué', 'read'],
         ['H9', 'Ce qu\'on ignore', 'Pas de préemption, de panne, de timeout, ni de quota de tags par étudiant', 'simp'],
-        ['H10', 'Statistique', D.meta.reps + ' répétitions × ' + L.int(A.jobsPerRep) + ' tags, ' + Math.round(A.warmup * 100) + ' % de chauffe écartés, IC 95 % de Student (annexe A5)', 'meth'],
+        ['H10', 'Statistique', D.meta.reps + ' répétitions × ' + L.int(A.jobsPerRep) + ' tags, ' + Math.round(A.warmup * 100) + ' % de chauffe écartés, IC 95 % de Student (annexe A7)', 'meth'],
       ];
       root.innerHTML = '<h2 class="headline is-msg">Hypothèses : <em>des valeurs provisoires</em> et trois lectures du sujet à confirmer</h2>';
       const cols = '<colgroup><col style="width:90px"><col style="width:270px"><col><col style="width:250px"></colgroup>';
