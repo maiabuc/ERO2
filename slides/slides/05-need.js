@@ -48,7 +48,7 @@
       L.at('p', 'cr-note', 'Une page blanche coûte un run entier : <b>mieux vaut refuser à l\'entrée</b> que perdre le résultat.', root, 230, Y0 + 4 * RH - 8, 1550).dataset.step = 1;
 
       const co = L.at('div', 'callout is-accent', '<div class="callout-h">Notre règle pour changer la moulinette</div><div class="callout-b">' +
-        'On change <b>seulement si le gain est réel</b> (d de Cohen ≥ ' + L.fmt(G.dMin, 1) + ') <b>et utile</b> (≥ ' + Math.round(G.minGain.share * 100) + ' points ou ' + Math.round(G.minGain.minutes * 60) + ' s), sans dégrader l\'exigence 1.</div>', root, 140, 870, 1640);
+        'On change <b>seulement si le gain est réel</b> : taille d\'effet standardisée (d de Cohen) ≥ ' + L.fmt(G.dMin, 1) + ', <b>et utile</b> (≥ ' + Math.round(G.minGain.share * 100) + ' points ou ' + Math.round(G.minGain.minutes * 60) + ' s), sans dégrader l\'exigence 1.</div>', root, 140, 870, 1640);
       co.dataset.step = 2;
     },
   });

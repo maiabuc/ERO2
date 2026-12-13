@@ -1,4 +1,4 @@
-/* A2 · project steps: dates from the stamped run folders (results/<exp>/<UTC time>_<rev>)
+/* A4 · project steps: dates from the stamped run folders (results/<exp>/<UTC time>_<rev>)
    and from the commits of main (DATA.annex.runs, DATA.annex.commits); content from
    docs/ITERATIONS.md, the ADRs and the issues. Not to scale. */
 (function () {
@@ -8,7 +8,7 @@
   const day = iso => +iso.slice(8, 10) + ' ' + MONTHS[+iso.slice(5, 7) - 1];
 
   Deck.slide({
-    id: 'a2-steps',
+    id: 'a4-steps',
     mount(root) {
       const D = window.DATA, A = D.annex, C = A.commits;
       const runs = A.runs;
@@ -43,10 +43,10 @@
           card('Relance pleine longueur', 'E0–E2 à ' + c50.reps + ' × ' + L.int(c50.tags) + ' tags. ' + c30.reps + ' vs ' + c50.reps + ' répétitions : IC × ' + L.fmt(c50.ci / c30.ci, 2) + '.', span(re), 'is-acc'),
         ]],
         [day(C.deck.date), 'soutenance', '', [
-          card('Deck pour la direction', 'Slides 5–13 refaites : une décision et son effet pour l\'étudiant, la preuve technique dessous.', 'commit ' + C.deck.rev),
+          card('Deck pour la direction', 'Slides 5–10 et annexes A1–A2 refaites : une décision et son effet pour l\'étudiant, la preuve technique dessous.', 'commit ' + C.deck.rev),
         ]],
       ];
-      const lay = L.layer(root, 'a2');
+      const lay = L.layer(root, 'a4');
       L.svg('line', { x1: 140, y1: LY, x2: 1780, y2: LY, class: 'tl-line' }, lay);
       let x = 140;
       COL.forEach(([d, sub, cls, cards], k) => {

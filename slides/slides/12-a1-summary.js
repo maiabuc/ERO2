@@ -1,4 +1,4 @@
-/* 11 · summary table (issue #16, short version): one line per retained configuration, with
+/* A1 · summary table (issue #16, short version; moved from the talk to the annexes): one line per retained configuration, with
    its load, the formula where one exists, the simulation, the relative error, the
    performance on the client criteria and the decision. The table and its footnote flow in one
    column, so a wider fallback font pushes the footnote down instead of over the table. */
@@ -17,7 +17,7 @@
   };
 
   Deck.slide({
-    id: 'summary',
+    id: 'a1-summary',
     mount(root) {
       const D = window.DATA;
       root.innerHTML = '<h2 class="headline is-msg">Chaque recommandation repose sur un modèle <em>validé par la théorie</em></h2>';
@@ -46,7 +46,6 @@
         rows.map(r => '<tr>' + r.map((c, j) => '<td class="c' + j + '">' + c + '</td>').join('') + '</tr>').join('') + '</tbody>', wrap);
       L.el('p', 'fine', 'Théorie = référence · écart = (simulation − théorie) / théorie · ' + D.meta.reps + ' répétitions par point, IC 95 % · 1 unité = ' + D.goal.unitMin + ' min (hypothèse)', wrap);
       const co = L.at('div', 'callout is-accent', '<div class="callout-h">À retenir</div><div class="callout-b">Uniquement des cas stables : la théorie valide la simulation, puis la simulation décide.</div>', root, 140, 900, 1640);
-      co.dataset.step = 1;
     },
   });
 })();

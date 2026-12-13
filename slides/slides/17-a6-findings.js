@@ -1,11 +1,11 @@
-/* A4 · findings, including the surprising ones (docs/ITERATIONS.md §5 bis, §10-§12, ADR-002).
+/* A6 · findings, including the surprising ones (docs/ITERATIONS.md §5 bis, §10-§12, ADR-002).
    One card per finding: the number, the lesson, the source. */
 (function () {
   'use strict';
   const CW = (1640 - 3 * 24) / 4, CH = 344;
 
   Deck.slide({
-    id: 'a4-findings',
+    id: 'a6-findings',
     mount(root) {
       const D = window.DATA, A = D.annex, G = D.goal;
       const M = t => '<span class="math">' + t + '</span>';
